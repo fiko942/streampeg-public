@@ -1,0 +1,42 @@
+.main-header-element {
+    display: flex;
+    width: 100%;
+    background: #fff;
+    height: var(--main-header-height);
+
+    .header {
+        padding: 10px;
+        width: 1120px;
+        max-width: 100%;
+        display: flex;
+        margin-inline: auto;
+
+        .right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: 0;
+        }
+
+        .app {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: fit-content;
+            cursor: pointer;
+
+            .icon {
+                width: 30px;
+            }
+
+            .name {
+                font-weight: 700;
+                color: var(--black-color);
+                line-height: 24px;
+                font-size: 18px;
+            }
+        }
+    }
+}
