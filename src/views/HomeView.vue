@@ -3,6 +3,46 @@ import MainHeaderVue from "../components/MainHeader.vue";
 import config from "../config";
 import mainImage from "@/assets/images/home-main-image.jpeg";
 import listOfVideos from '@/assets/images/ilustration/list-of-videos.png'
+import { Divider } from 'ant-design-vue'
+import asistantWithLaptop from '@/assets/images/ilustration/asistant-with-laptop.png'
+import videoExample from '@/assets/images/ilustration/video-example.png'
+import videoIntegration from '@/assets/images/ilustration/video-integration.png'
+import scheduling from '@/assets/images/ilustration/scheduling.png'
+import cloudService from '@/assets/images/ilustration/cloud-service.png'
+import { ref } from "vue";
+
+const superiorities = ref([
+  {
+    title: "<div class='text-red-500'>Mudah dan Cepat</div>",
+    description: "Unggah file video Anda dan langsung siarkan ke YouTube dengan hanya beberapa klik.",
+    image: asistantWithLaptop,
+    reversed: false
+  },
+  {
+    title: "Kualitas Streaming <div class='text-orange-400'>Optimal</div>",
+    description: "Nikmati kualitas streaming terbaik dengan teknologi cloud mutakhir kami.",
+    image: videoExample,
+    reversed: true
+  },
+  {
+    title: "Integrasi YouTube <div class='text-blue-500'>Tanpa Hambatan</div>",
+    description: "StreamPEG terintegrasi langsung dengan YouTube untuk memudahkan distribusi konten Anda.",
+    image: videoIntegration,
+    reversed: false
+  },
+  {
+    title: "Pengaturan Penjadwalan <div class='text-orange-500'>Fleksibel</div>",
+    description: "Jadwalkan streaming Anda sesuai kebutuhan dan biarkan kami yang menangani sisanya.",
+    image: scheduling,
+    reversed: true
+  },
+  {
+    title: "Layanan Berbasis <div class='text-pink-500'>Cloud</div>",
+    description: "Nikmati kemudahan mengelola langsung dari cloud, sehingga Anda bisa menutup perangkat tanpa menghentikan aktivitas streaming Anda.",
+    image: cloudService,
+    reversed: false
+  }
+])
 </script>
 
 <style lang="sass" src="@/styles/Home.scss"></style>
@@ -44,6 +84,18 @@ import listOfVideos from '@/assets/images/ilustration/list-of-videos.png'
          :src="listOfVideos"
          alt="list of videos"
         />
+      </div>
+    </div>
+    <div class="small-container">
+      <Divider>Keunggulan Yang Kami Tawarkan</Divider>
+      <div class="superiorities-container">
+        <div class="superiority" v-for="superiority in superiorities" :data-isreverse="superiority.reversed">
+          <div class="text">
+            <div class="title" v-html="superiority.title"></div>
+            <div class="description">{{ superiority.description }}</div>
+          </div>  
+          <img :src="superiority.image" :alt="superiority.title" class="ilustration rounded-lg shadow-sm">
+        </div>
       </div>
     </div>
   </div>

@@ -1,4 +1,73 @@
 .home-page {
+    .superiorities-container {
+        display: flex;
+        flex-direction: column;
+        gap: 100px;
+
+        @media screen and (max-width: 800px) {
+            width: 90%;
+            margin-inline: auto;
+            .superiority {
+                flex-direction: column !important;
+                gap: 15px;
+                
+                .text .title, .text .description {
+                    text-align: center;
+                }
+
+                .ilustration {
+                    margin-inline: auto !important;
+                }
+            }
+        }
+
+        .superiority {
+            display: flex;
+
+            &:not(:first-child) {
+                margin-top: 30px;
+            }
+
+            .text {
+                width: 100%;
+
+                .title {
+                    font-size: 52px;
+                    line-height: 68px;
+                }
+
+                .description {
+                    color: #4f5e65;
+                    font-size: 22px;
+                    line-height: 33px;
+                }
+            }
+
+            .ilustration {
+                width: 300px;
+                display: flex;
+            }
+
+            &[data-isreverse="true"] {
+                flex-direction: row-reverse;
+                .text {
+                    text-align: right;
+                }
+                .ilustration {
+                    margin-left: 0;
+                    margin-right: auto;
+                }
+            }
+
+            &[data-isreverse="false"] {
+                .ilustration {
+                    margin-left: auto;
+                    margin-right: 0;
+                }
+            }
+        }
+    }
+
     .target-market {
         display: flex !important;
         flex-direction: unset !important;
