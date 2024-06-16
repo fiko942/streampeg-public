@@ -1,37 +1,97 @@
 .home-page {
-   .small-container {
-       width: 1120px;
-       max-width: 100%;
-       display: flex;
-       flex-direction: column;
-       margin-inline: auto;
+    .target-market {
+        display: flex !important;
+        flex-direction: unset !important;
 
-       .flex-main {
-           display: flex;
-           width: 100%;
+        @media screen and (max-width: 800px) {
+            flex-direction: column !important;
 
-           .right {
-               .image {
+            .text {
+                width: 90%;
+                display: flex;
+                flex-direction: column;
+                margin-inline: auto;
+            }
+
+            img {
+                width: 200px !important;
+                display: flex;
+                margin-inline: auto;
+            }
+        }
+
+        .text {
+            .title {
+                font-size: 52px;
+                line-height: 68px;
+                color: #09161d;
+            }
+
+            .desc {
+                font-size: 22px;
+                line-height: 33px;
+                color: #050d12;
+            }
+        }
+        
+        img {
+            width: 500px;
+        }
+    }
+    
+    .small-container {
+        width: 1120px;
+        max-width: 100%;
+        display: flex;
+        flex-direction: column;
+        margin-inline: auto;
+
+        .flex-main.first {
+            @media screen and (max-width: 800px) {
+                flex-direction: column;
+
+                .left {
+                    width: calc(100vw - 50px);
+                    margin-inline: auto;
+                }
+
+                .right img {
+                    width: calc(100vw - 50px) !important;
+                    display: flex;
+                    margin-inline: auto;
+                    margin-top: 20px;
+                }
+            }
+        }
+        
+        .flex-main {
+            display: flex;
+            width: 100%;
+
+            
+
+            .right {
+                .image {
                     width: 1000px !important;
                     max-width: 100%;
-               }
-           }
+                }
+            }
 
-           .left {
-               .slogan {
-                   color: black;
-                   font-weight: 700;
-                   font-size: 62px;
-                   line-height: 81px;
-               }
+            .left {
+                .slogan {
+                    color: black;
+                    font-weight: 700;
+                    font-size: 62px;
+                    line-height: 81px;
+                }
 
-               .subslogan {
-                   font-size: 22px;
-                   line-height: 33px;
-                   font-weight: 400px;
-                   margin-top: 24px;
-               }
-           }
-       }
-   } 
+                .subslogan {
+                    font-size: 22px;
+                    line-height: 33px;
+                    font-weight: 400px;
+                    margin-top: 24px;
+                }
+            }
+        }
+    }
 }

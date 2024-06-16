@@ -3,6 +3,21 @@
     width: 100%;
     background: #fff;
     height: var(--main-header-height);
+    position: fixed;
+    top: 0;
+    left: 0;
+
+    &[data-istop="true"] {
+        background: transparent;
+
+        .header {
+            .app {
+                .name {
+                    color: #fff;
+                }
+            }
+        }
+    }
 
     .header {
         padding: 10px;

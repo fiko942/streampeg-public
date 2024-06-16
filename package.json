@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "ant-design-vue": "^4.2.3",
+    "loadash": "^1.0.0",
     "node-sass": "^9.0.0",
     "pinia": "^2.1.7",
     "sass-loader": "^14.2.1",

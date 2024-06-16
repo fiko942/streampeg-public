@@ -9,6 +9,7 @@
     --white-bg: #f5f8fa;
     --black-color: rgb(9, 22, 29);
     --main-header-height: 50px;
+    --mobile-size: 800px !important;
 }
 
 body,
