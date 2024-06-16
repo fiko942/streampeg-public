@@ -9,7 +9,17 @@ import videoExample from '@/assets/images/ilustration/video-example.png'
 import videoIntegration from '@/assets/images/ilustration/video-integration.png'
 import scheduling from '@/assets/images/ilustration/scheduling.png'
 import cloudService from '@/assets/images/ilustration/cloud-service.png'
+import youtube from '@/assets/icon/company/youtube.svg'
 import { ref } from "vue";
+import icon from '@/assets/icon/streampeg-rectangle.png'
+import SvgIcon from '@jamescoyle/vue-icon'
+import {
+  mdiServer,
+  mdiMulticast,
+  mdiCurrencyUsd,
+  mdiAccountHardHatOutline,
+  mdiFolderPlay
+} from '@mdi/js'
 
 const superiorities = ref([
   {
@@ -43,6 +53,40 @@ const superiorities = ref([
     reversed: false
   }
 ])
+
+const features = ref([
+  {
+    name: "Multistream",
+    value: "Ya",
+    icon: mdiMulticast
+  },
+  {
+    name: "Penyimpanan Cloud",
+    value: "5GB",
+    icon: mdiServer
+  },
+  {
+    name: "Harga",
+    value: "Rp. 15.000/Menit/Stream",
+    icon: mdiCurrencyUsd,
+  },
+  {
+    name: "Demo",
+    value: "Gratis saldo 50.000 untuk pengguna baru dengan konfirmasi",
+    icon: mdiAccountHardHatOutline
+  },
+  {
+    name: "Media Streaming",
+    value: "File Video",
+    icon: mdiFolderPlay
+  }
+])
+const platforms = ref([
+  {
+    name: "YouTube",
+    image: youtube
+  }
+])
 </script>
 
 <style lang="sass" src="@/styles/Home.scss"></style>
@@ -62,28 +106,25 @@ const superiorities = ref([
               kami.
             </div>
             <router-link to="/signup">
-              <button 
-              class="bg-black text-white rounded-lg py-2 px-3 mt-5 hover:bg-gray-800 ease-in-out duration-100">Mulai Sekarang</button>
+              <button
+                class="bg-black text-white rounded-lg py-2 px-3 mt-5 hover:bg-gray-800 ease-in-out duration-100">Mulai
+                Sekarang</button>
             </router-link>
           </div>
           <div class="right">
-            <img :src="mainImage" :alt="config.app.name" :title="config.app.name" 
-              class="rounded-lg image shadow-2xl"
-            />
+            <img :src="mainImage" :alt="config.app.name" :title="config.app.name" class="rounded-lg image shadow-2xl" />
           </div>
         </div>
       </div>
     </div>
-    <div class="small-container target-market mt-20 gap-20"> 
+    <div class="small-container target-market mt-20 gap-20">
       <div class="text">
         <div class="title">Buat Dunia Anda, Biarkan Kami yang Bekerja!</div>
-        <div class="desc mt-10">Anda Tipe Kreator Seperti Apa? Apakah Anda seorang Gamer, Musisi, Podcaster atau lainnya - Kami akan membantu Anda menggapai potensi penuh dan membuat konten yang selalu Anda impikan.</div>
+        <div class="desc mt-10">Anda Tipe Kreator Seperti Apa? Apakah Anda seorang Gamer, Musisi, Podcaster atau lainnya
+          - Kami akan membantu Anda menggapai potensi penuh dan membuat konten yang selalu Anda impikan.</div>
       </div>
       <div>
-        <img
-         :src="listOfVideos"
-         alt="list of videos"
-        />
+        <img :src="listOfVideos" alt="list of videos" />
       </div>
     </div>
     <div class="small-container">
@@ -93,8 +134,37 @@ const superiorities = ref([
           <div class="text">
             <div class="title" v-html="superiority.title"></div>
             <div class="description">{{ superiority.description }}</div>
-          </div>  
+          </div>
           <img :src="superiority.image" :alt="superiority.title" class="ilustration rounded-lg shadow-sm">
+        </div>
+      </div>
+    </div>
+    <div class="small-container mt-10">
+      <Divider>Fitur Yang Kami Tawarkan</Divider>
+    </div>
+    <div class="features-container small-container mw-7/12">
+      <div class="feature-item" v-for="(feature, i) in features" :key="i" :id="i">
+        <div class="feature-title">
+          <SvgIcon class="feature-icon" :path="feature.icon" type='mdi'></SvgIcon>
+          <div class="feature-text">{{ feature.name }}</div>
+        </div>
+        <div class="feature-value">{{ feature.value }}</div>
+      </div>
+    </div>
+    <div class="gogogo small-container flex align-items-center mt-10">
+      <div class="left-text w-fit text-black text-3xl w-full bg-red flex gap-2 align-items-center">Go live in <div class="text-red-500 line-through">Minutes</div>Seconds.</div>
+      <div class="icons flex p-2 ml-auto mr-0 align-items-center">
+        <div class="platform" v-for="(platform, i) in platforms" :key="i">
+          <img :src="platform.image" :alt="platform.name" class="platform-image w-12" />
+        </div>
+      </div>
+    </div>
+    <div class="level-up bg-black py-10">
+      <div class="small-container">
+        <div class="text text-white">
+          <img :alt="config.app.name" :src="icon" class="w-12"/>
+          <div class="title text-2xl mt-4">Tingkatkan Level Konten Anda</div>
+          <div class="desc text-xl mt-1">Dengan {{ config.app.name }} - Solusi Streaming Cloud Terbaik untuk Kreator Konten Profesional.</div>
         </div>
       </div>
     </div>
