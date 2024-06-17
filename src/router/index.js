@@ -10,7 +10,15 @@ const router = createRouter({
       name: 'home',
       component: () => import('../views/HomeView.vue'),
       meta: {
-        title: "Home"
+        title: null
+      }
+    },
+    {
+      path: '/login',
+      name: 'login',
+      component: () => import('../views/Login.vue'),
+      meta: {
+        title: "Login",
       }
     },
     {
@@ -25,7 +33,11 @@ const router = createRouter({
 })
 
 router.beforeEach((to, from, next) => {
-  window.document.title =(to.meta && to.meta.title ? to.meta.title : 'Home') + " - " + config.app.name
+  if(to.meta.title) {
+    window.document.title =(to.meta && to.meta.title ? to.meta.title : 'Home') + " - " + config.app.name
+  } else {
+    window.document.title = config.app.name
+  }
   next()
 })
 

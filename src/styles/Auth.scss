@@ -1,0 +1,30 @@
+.auth-container {
+    display: flex;
+
+    @media screen and (max-width: 800px) {
+        .left-image-container {
+            display: none;
+        }
+
+        .right-form {
+            width: 100% !important;
+        }
+    }
+
+    .left-image-container {
+        height: 100vh;
+        top: 0;
+        left: 0;
+        width: 550px;
+        background-repeat: no-repeat;
+        background-size: cover;
+        background-position: fixed;
+    }
+
+    .right-form {
+        max-height: 100vh;
+        overflow-y: auto;
+        width: 350px;
+        margin-inline: auto;
+    }
+}
