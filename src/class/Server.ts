@@ -38,6 +38,7 @@ export default class Server {
     
     private prepareRoute(app: Application): void {
         app.post('/auth/login', (req, res) => controller.auth.login(req, res, this.auth))
+        app.post('/auth/register', (req, res) => controller.auth.register(req, res, this.auth))
     }
 
     public async start(): Promise<void> {

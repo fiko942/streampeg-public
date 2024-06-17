@@ -2,6 +2,7 @@ import Database from "./Database";
 import Encryption from "./Encryption";
 import Session from "./Session";
 import User from "./User";
+import moment from 'moment-timezone'
 
 export default class Auth {
     private database: Database
@@ -31,5 +32,25 @@ export default class Auth {
         if (!user.emailVerified) { throw new Error("Akunmu belum terverifikasi, silahkan verifikasi terlebih dahulu") }
         const hash = await this.session.generate(user.email)
         return hash
+    }
+
+    async register(email: string, password: string): Promise<void> {
+        email = email.trim().toLowerCase()
+        if(password.trim().length < 3) { throw new Error('Password terlalu pendek') }
+        // Cek apakah email sudah ada
+        const exists = await this.user.exists(email, 'email')
+        if(exists) { throw new Error('Email sudah terdaftar') }
+        password = password.trim()
+        const now = moment().tz('Asia/Jakarta').unix()
+        await this.database.user.create({
+            email,
+            password: this.encryption.encrypt(password),
+            name: email.split('@')[0],
+            emailVerified: false,
+            banned: false,
+            created: now,
+            alias: null,
+            ip: null
+        })
     }
 }
