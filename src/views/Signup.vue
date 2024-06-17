@@ -3,33 +3,46 @@ import leftImage from '@/assets/images/ilustration/gamer-livestream.png'
 import { reactive, ref, watch } from 'vue';
 import icon from '@/assets/icon/streampeg-rectangle.png'
 import config from '@/config'
-import { Checkbox, Input } from 'ant-design-vue'
+import { Alert, Checkbox, Input } from 'ant-design-vue'
 import Icon from '@jamescoyle/vue-icon'
 import {
     mdiArrowRightThin
 } from "@mdi/js"
 import googleIcon from '@/assets/icon/company/google.png'
 import validator from 'validator'
+import request from '@/utils/request';
+import emailIlustration from '@/assets/images/ilustration/email.png'
 
 const email = ref('')
 const password = ref('')
 const loginDisabled = ref(false)
 const agree = ref(false)
+const success = ref(false)
 
 const errors = ref({
     email: 'Email tidak valid',
-    password: 'Password terlalu pendek'
+    password: 'Password terlalu pendek',
+    global: false
 })
 
 watch([email, password], ([email, password]) => {
     const validEmail = validator.isEmail(email.trim())
     errors.value.email = validEmail ? false : 'Email tidak valid'
     errors.value.password = password.trim().length < 3 ? 'Password terlalu pendek' : false
+    errors.value.global = false
 })
 
-const login = () => {
+const register = () => {
     if (!errors.value.email && !errors.value.password && !loginDisabled.value) {
+        errors.value.global = false
         loginDisabled.value = true
+        request('/auth/register', 'POST', {
+            email: email.value,
+            password: password.value
+        }).then(data => {
+            success.value = true
+        }).catch(err => errors.value.global = err.toString())
+        .finally(() => loginDisabled.value = false)
     }
 }
 </script>
@@ -41,13 +54,26 @@ const login = () => {
         <div class="left-image-container" :style="reactive({
             backgroundImage: `url('${leftImage}')`
         })"></div>
-        <div class="right-form py-10 px-4">
+        <div class="right-form py-10 px-4" v-if="success">
+            <img 
+                :src="emailIlustration"
+                alt="Email Terkirim"
+                class="w-48 mx-auto"
+            />
+            <div class="title text-center text-xl font-semibold text-gray-700 mt-4">Pendaftaran Berhasil</div>
+            <div class="desc text-center text-sm text-gray-600 mt-2">Silahkan cek email anda (<b>{{ email }}</b>) di <b>inbox</b> atau <b>spam</b> untuk melakukan verifikasi akunmu</div>
+            <router-link to='/login'>
+                <button class="flex w-fit py-1 px-3 bg-gray-700 text-white rounded-xl mx-auto mt-4">Log In</button>
+            </router-link>
+        </div>
+        <div class="right-form py-10 px-4" v-if="!success">
             <router-link to='/'>
                 <img :src="icon" :alt="config.app.name" :title="config.app.name" class="icon w-12 mx-auto">
             </router-link>
             <div class="text-center text-2xl mt-2 font-light">Sign Up</div>
             <p class="text-gray-600 text-lg text-center mt-1">Buat akun <b>{{ config.app.name }} ID</b> untuk
                 menggunakan <b>{{ config.app.name }}</b></p>
+            <Alert type='error' :message="errors.global" class="mt-4" v-if="errors.global"></Alert>
             <Input size='large' placeholder='Email' class="mt-6" :value="email" @input="e => email = e.target.value"
                 :on-keyup="e => e.keyCode === 13 && login()" autofocus />
             <p class='text-red-700 text-xs ml-1 mt-1' v-if="errors.email">{{ errors.email }}</p>
@@ -67,7 +93,7 @@ const login = () => {
             <p class='text-red-700 text-xs ml-1 mt-1' v-if="!agree">Required</p>
             <button
                 class="rounded-lg shadow-2xl flex items-center gap-2 py-2 w-full bg-purple-900 text-white mt-4 hover:bg-purple-800 disabled:bg-gray-500 disabled:cursor-not-allowed"
-                :disabled="loginDisabled || errors.email || errors.password || !agree" @click="login()">
+                :disabled="loginDisabled || errors.email || errors.password || !agree" @click="register()">
                 <div class="flex items-center w-fit mx-auto gap-2 hover:gap-3 duration-200 ease-in-out">
                     <div class="text">Sign Up</div>
                     <Icon type="mdi" :path="mdiArrowRightThin" />

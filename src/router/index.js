@@ -28,6 +28,12 @@ const router = createRouter({
       meta: {
         title: "Sign Up"
       }
+    },
+    {
+      path: '/auth/emailVerificationResult',
+      name: 'emailVerificationResult',
+      component: () => import('../views/auth/emailVerificationResult.vue'),
+      meta: { title: null }
     }
   ]
 })
