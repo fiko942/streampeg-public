@@ -1,17 +1,51 @@
 import express, { Application } from 'express'
+import controller from '../controller'
+import Encryption from './Encryption'
+import User from './User'
+import Database from './Database'
+import Session from './Session'
+import Auth from './Auth'
+import cors from 'cors'
+import BodyParser from 'body-parser'
+import bodyParser from 'body-parser'
 
 export default class Server {
     private port: number
     private app: Application | null
+    private auth: Auth
+    private session: Session
+    private encryption: Encryption
+    private user: User
+    private database: Database
     
-    constructor(port: number) {
+    constructor(port: number, {
+        auth, session, encryption, user, database
+    }: { 
+        auth: Auth,
+        session: Session,
+        encryption: Encryption,
+        user: User,
+        database: Database
+     }) {
         this.port = port
         this.app = null
+        this.auth = auth
+        this.session = session
+        this.encryption = encryption
+        this.user = user
+        this.database = database
+    }
+    
+    private prepareRoute(app: Application): void {
+        app.post('/auth/login', (req, res) => controller.auth.login(req, res, this.auth))
     }
 
     public async start(): Promise<void> {
         if(this.app) { throw new Error('Application is already started!') }
         this.app = express()
+        this.app.use(cors())
+        this.app.use(bodyParser({limit: '3000mb', extended: true})) // post max size 3gb
         if(this.app) { this.app.listen(this.port, () => console.log(`Application is listening on port: ${this.port} 🎉🎉`)) }
+        this.prepareRoute(this.app)
     }
 }

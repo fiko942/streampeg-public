@@ -1,0 +1,82 @@
+import sequelize, { DataTypes, Model, ModelCtor, Sequelize } from "sequelize";
+
+export default class Database {
+    public user: ModelCtor<Model<any, any>>
+    public session: ModelCtor<Model<any, any>>
+    private sequelize: Sequelize
+
+    constructor() {  
+        this.sequelize = new Sequelize({
+            host: process.env.DB_HOST,
+            username: process.env.DB_USER,
+            password: process.env.DB_PASS,
+            database: process.env.DB_NAME,
+            ssl: true,
+            dialect: 'mysql',
+            logging: (sql: any, timing: any) => {
+                return
+            },
+            pool: {
+                max: 3,
+                min: 0,
+                acquire: 30000,
+                idle: 10000
+            },
+            retry: {
+                max: 1
+            }
+        })
+
+        this.session = this.sequelize.define("session", {
+            id: {
+                type: DataTypes.INTEGER,
+                primaryKey: true,
+                autoIncrement: true
+            },
+            hash: DataTypes.STRING(200),
+            created: DataTypes.BIGINT,
+            userId: DataTypes.BIGINT,
+            userEmail: DataTypes.BIGINT,
+            lastAccessed: DataTypes.BIGINT,
+            userAgent: DataTypes.STRING,
+            ip: DataTypes.STRING
+        })
+
+        this.user = this.sequelize.define('user', {
+            id: {
+                type: DataTypes.INTEGER,
+                primaryKey: true,
+                autoIncrement: true
+            },
+            name: DataTypes.STRING(255),
+            email: DataTypes.STRING(255),
+            emailVerified: DataTypes.BOOLEAN,
+            banned: DataTypes.BOOLEAN,
+            timezone: {
+                type: DataTypes.STRING,
+                defaultValue: "Asia/Jakarta"
+            },
+            created: DataTypes.BIGINT,
+            password: DataTypes.TEXT('long'),
+            alias: DataTypes.STRING,
+            ip: DataTypes.STRING
+        })
+
+        this.init()
+    }
+
+    private init(): void {
+        const tables = [
+            this.user,
+            this.session
+        ]
+        this.sequelize.sync().then(() => {
+            console.log("Database synced!")
+            tables.map((table) => {
+                table.sync().then(() => {
+                    console.log('Synced: ' + table.name)
+                })
+            })
+        })
+    }
+}
