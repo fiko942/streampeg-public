@@ -1,5 +1,6 @@
 <script setup>
 import MainHeaderVue from "../components/MainHeader.vue";
+import Footer from "@/components/Footer.vue";
 import config from "../config";
 import mainImage from "@/assets/images/home-main-image.jpeg";
 import listOfVideos from '@/assets/images/ilustration/list-of-videos.png'
@@ -169,4 +170,5 @@ const platforms = ref([
       </div>
     </div>
   </div>
+  <Footer></Footer>
 </template>

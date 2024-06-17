@@ -1,0 +1,21 @@
+$mobileSize: 800px;
+
+.footer-main-component {
+    @media screen and (max-width: $mobileSize) {
+        .footer-container {
+            flex-direction: column-reverse;
+
+            .link-containers {
+                display: flex;
+                flex-direction: column;
+            }
+        }
+    }
+
+    .footer-container {
+        width: 1120px;
+        display: flex;
+        margin-inline: auto;
+        max-width: 90%;
+    }
+}
