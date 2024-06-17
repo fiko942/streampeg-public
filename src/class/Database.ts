@@ -3,6 +3,7 @@ import sequelize, { DataTypes, Model, ModelCtor, Sequelize } from "sequelize";
 export default class Database {
     public user: ModelCtor<Model<any, any>>
     public session: ModelCtor<Model<any, any>>
+    public emailVerificationCode: ModelCtor<Model<any, any>>
     private sequelize: Sequelize
 
     constructor() {  
@@ -25,6 +26,18 @@ export default class Database {
             retry: {
                 max: 1
             }
+        })
+
+        this.emailVerificationCode = this.sequelize.define('emailVerificationCode', {
+            id: {
+                type: DataTypes.INTEGER,
+                primaryKey: true,
+                autoIncrement: true
+            },
+            email: DataTypes.STRING,
+            created: DataTypes.BIGINT,
+            expired: DataTypes.BIGINT,
+            hash: DataTypes.TEXT('long')
         })
 
         this.session = this.sequelize.define("session", {
@@ -68,7 +81,8 @@ export default class Database {
     private init(): void {
         const tables = [
             this.user,
-            this.session
+            this.session,
+            this.emailVerificationCode
         ]
         this.sequelize.sync().then(() => {
             console.log("Database synced!")

@@ -42,6 +42,7 @@ export default class Auth {
         if(exists) { throw new Error('Email sudah terdaftar') }
         password = password.trim()
         const now = moment().tz('Asia/Jakarta').unix()
+        await this.user.sentMailVerification(email)
         await this.database.user.create({
             email,
             password: this.encryption.encrypt(password),

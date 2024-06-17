@@ -9,13 +9,11 @@ import Auth from "./class/Auth"
 import Email from "./class/Email"
 
 const database = new Database()
+const email = new Email()
 const encryption = new Encryption()
-const user = new User({ database })
+const user = new User({ database, email })
 const session = new Session({ database })
 const auth = new Auth({ database, user, encryption, session })
-const email = new Email()
-
-email.sent('tobellord@gmail.com', 'halo', 'halo kak')
 
 // @ts-ignore
 const server = new Server(process.env.SERVER_PORT, {

@@ -1,11 +1,17 @@
 import Database from "./Database";
+import Email from "./Email";
+import moment from 'moment-timezone'
+import crypto from 'crypto'
 
 export default class User {
     private database: Database
-    constructor({ database }: {
-        database: Database
+    private email: Email
+    constructor({ database, email }: {
+        database: Database,
+        email: Email
     }) {
         this.database = database
+        this.email = email
     }
 
     public async exists(search: any, type: "email" | "id"): Promise<boolean> {
@@ -17,6 +23,41 @@ export default class User {
         }
         const count = await this.database.user.count({ where: { id: search } })
         return count > 0
+    }
+
+    public async sentMailVerification(userEmail: string): Promise<void> {
+        const detail = await this.detail(userEmail, 'email')
+        if(detail.banned) { throw new Error('Akun dinonaktifkan') }
+        if(detail.emailVerified) { throw new Error('Akun sudah terverifikasi') }
+        const now = moment().tz('Asia/Jakarta').unix()
+
+        // Kirim ulang link verifikasi hanya berlaku 1 menit paling cepat validasi
+        const resEmailVerify: any = await this.database.emailVerificationCode.findOne({
+            order: [
+                ['created', 'DESC']
+            ],
+            where: { email: detail.email }
+        })
+        if(resEmailVerify && resEmailVerify.created + 60 > now) {
+            throw new Error('Kirim ulang link verifikasi hanya berlaku 1 menit setelah kode terkirim ke email anda, silahkan coba lagi beberapa saat')
+        }
+        // Akhir dari validasi kirim ulang link verifikasi
+
+
+        const hash = crypto.randomUUID()
+        const verificationLink = `${process.env.BACKEND_URL}/auth/emailVerification?c=${now}&h=${hash}`
+        const msg = 
+`Verifikasi akun anda menggunakan link dibawah ini.
+Perlu diperhatikan bahwa link akan expired 30 menit setelah pesan ini dikirim dan jangan berikan link dibawah kepada siapapun, Terimakasih telah bergabung bersama kami.
+
+Link Verifikasi: ${verificationLink}`
+        await this.email.sent(detail.email, 'Verifikasi Akun Anda', msg)
+        await this.database.emailVerificationCode.create({
+            email: detail.email,
+            created: now,
+            expired: now + 1800,
+            hash
+        })
     }
 
     public async detail(search: any, type: "email" | "id"): Promise<UserDetail> {
