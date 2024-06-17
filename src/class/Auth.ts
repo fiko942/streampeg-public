@@ -54,4 +54,26 @@ export default class Auth {
             ip: null
         })
     }
+
+    public async emailVerification(created: string, hash: string): Promise<void> {
+        const res: any = await this.database.emailVerificationCode.findOne({
+            where: {
+                created,
+                hash
+            }
+        })
+        const now = moment().tz('Asia/Jakarta').unix()
+        if(!res) { throw new Error('Kode tidak valid') }
+        if(res.expired < now) { throw new Error('Kode telah kadaluarsa') }
+        await this.database.user.update({
+            emailVerified: true
+        }, {
+            where: {
+                email: res.email
+            }
+        })
+        await this.database.emailVerificationCode.destroy({
+            where: { email: res.email }
+        })
+    }
 }
