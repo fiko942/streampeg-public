@@ -18,7 +18,7 @@ export default class Email {
 
     public async sent(target: string, subject: string, message: string): Promise<void> {
         this.transporter.sendMail({
-            from: process.env.MAIL_USER,
+            from: `StreamPEG <${process.env.MAIL_USER}>`,
             to: target,
             subject: `StreamPEG - ${subject}`,
             text:         
