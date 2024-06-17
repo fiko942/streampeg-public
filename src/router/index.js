@@ -22,11 +22,11 @@ const router = createRouter({
       }
     },
     {
-      path: '/about',
-      name: 'about',
-      component: () => import('../views/AboutView.vue'),
+      path: '/signup',
+      name: "Sign Up",
+      component: () => import('../views/Signup.vue'),
       meta: {
-        title: "About"
+        title: "Sign Up"
       }
     }
   ]
