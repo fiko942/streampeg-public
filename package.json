@@ -13,6 +13,7 @@
     "@jamescoyle/vue-icon": "^0.1.2",
     "@mdi/js": "^7.4.47",
     "ant-design-vue": "^4.2.3",
+    "axios": "^1.7.2",
     "dayjs": "^1.11.11",
     "less": "^4.2.0",
     "less-loader": "^12.2.0",
@@ -22,6 +23,7 @@
     "sass-loader": "^14.2.1",
     "validator": "^13.12.0",
     "vue": "^3.4.21",
+    "vue-cookies": "^1.8.4",
     "vue-router": "^4.3.0"
   },
   "devDependencies": {

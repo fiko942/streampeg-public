@@ -3,31 +3,38 @@ import leftImage from '@/assets/images/ilustration/gamer-livestream.png'
 import { reactive, ref, watch } from 'vue';
 import icon from '@/assets/icon/streampeg-rectangle.png'
 import config from '@/config'
-import { Input } from 'ant-design-vue'
+import { Input, Alert } from 'ant-design-vue'
 import Icon from '@jamescoyle/vue-icon'
 import {
     mdiArrowRightThin
 } from "@mdi/js"
 import googleIcon from '@/assets/icon/company/google.png'
 import validator from 'validator'
+import request from '@/utils/request';
 
 const email = ref('')
 const password = ref('')
 const loginDisabled = ref(false)
 const errors = ref({
     email: 'Email tidak valid',
-    password: 'Password terlalu pendek'
+    password: 'Password terlalu pendek',
+    global: false
 })
 
 watch([email, password], ([email, password]) => {
     const validEmail = validator.isEmail(email.trim())
     errors.value.email = validEmail ? false : 'Email tidak valid'
     errors.value.password = password.trim().length < 3 ? 'Password terlalu pendek' : false
+    errors.value.global = false
 })
 
 const login = () => {
     if(!errors.value.email && !errors.value.password && !loginDisabled.value) {
+        errors.value.global = false
         loginDisabled.value = true
+        request('/auth/login', 'POST', { email: email.value, password: password.value }).then((data) => {
+            console.log(data)
+        }).catch(err => errors.value.global = err.toString()).finally(() => loginDisabled.value = false)
     }
 }
 </script>
@@ -46,6 +53,7 @@ const login = () => {
             <div class="text-center text-2xl mt-2 font-light">Log In</div>
             <p class="text-gray-600 text-lg text-center mt-1">Log in ke <b>{{ config.app.name }}</b> dengan <b>{{
                 config.app.name }} ID</b></p>
+            <Alert v-if="errors.global" type='error' class="mt-4" :message="errors.global">{{ errors.global }}</Alert>
             <Input size='large' placeholder='Email' class="mt-6" :value="email" @input="e => email = e.target.value"
                 :on-keyup="e => e.keyCode === 13 && login()"
                 autofocus />
