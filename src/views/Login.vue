@@ -73,7 +73,7 @@ const login = () => {
                 <div
                     class="method flex items-center w-full border-2 py-2 px-4 rounded-xl cursor-pointer border-gray-400 hover:border-gray-600 ease-in-out duration-200 hover:shadow-lg">
                     <img :src="googleIcon" alt="Continue with Google" class="icon w-8">
-                    <div class="text font-bold text-xl text-gray-600 text-center w-full">Dengan Google</div>
+                    <div class="text font-bold text-lg text-gray-600 text-center w-full">Dengan Google</div>
                     <Icon type='mdi' :path="mdiArrowRightThin" size="30" class='text-gray-600'></Icon>
                 </div>
             </div>
