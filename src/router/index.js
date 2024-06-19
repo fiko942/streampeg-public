@@ -34,6 +34,18 @@ const router = createRouter({
       name: 'emailVerificationResult',
       component: () => import('../views/auth/emailVerificationResult.vue'),
       meta: { title: null }
+    },
+    {
+      path: '/forgot-password',
+      name: "Forgot Password",
+      component: () => import('../views/ForgotPassword.vue'),
+      meta: { title: "Lupa Password" }
+    },
+    {
+      path: '/reset-password',
+      name: 'Reset Password',
+      component: () => import('../views/auth/ResetPassword.vue'),
+      meta: { title: "Reset Password" }
     }
   ]
 })
