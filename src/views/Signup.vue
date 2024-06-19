@@ -12,6 +12,7 @@ import googleIcon from '@/assets/icon/company/google.png'
 import validator from 'validator'
 import request from '@/utils/request';
 import emailIlustration from '@/assets/images/ilustration/email.png'
+import AuthenticatedRedirector from '@/components/AuthenticatedRedirector.vue'
 
 const email = ref('')
 const password = ref('')
@@ -50,6 +51,7 @@ const register = () => {
 <style src="@/styles/Auth.scss"></style>
 
 <template>
+    <AuthenticatedRedirector></AuthenticatedRedirector>
     <div class="auth-container login">
         <div class="left-image-container" :style="reactive({
             backgroundImage: `url('${leftImage}')`

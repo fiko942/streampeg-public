@@ -11,6 +11,7 @@ import {
 import googleIcon from '@/assets/icon/company/google.png'
 import validator from 'validator'
 import request from '@/utils/request';
+import AuthenticatedRedirector from '@/components/AuthenticatedRedirector.vue'
 
 const email = ref('')
 const password = ref('')
@@ -33,15 +34,17 @@ const login = () => {
         errors.value.global = false
         loginDisabled.value = true
         request('/auth/login', 'POST', { email: email.value, password: password.value }).then((data) => {
-            console.log(data)
+            if(data.hash) {
+                $cookies.set('session', data.hash)
+            }
         }).catch(err => errors.value.global = err.toString()).finally(() => loginDisabled.value = false)
     }
 }
 </script>
 
 <style src="@/styles/Auth.scss"></style>
-
 <template>
+    <AuthenticatedRedirector />
     <div class="auth-container login">
         <div class="left-image-container" :style="reactive({
             backgroundImage: `url('${leftImage}')`
