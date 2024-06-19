@@ -49,7 +49,7 @@ export default class Database {
             hash: DataTypes.STRING(200),
             created: DataTypes.BIGINT,
             userId: DataTypes.BIGINT,
-            userEmail: DataTypes.BIGINT,
+            userEmail: DataTypes.STRING,
             lastAccessed: DataTypes.BIGINT,
             userAgent: DataTypes.STRING,
             ip: DataTypes.STRING

@@ -1,6 +1,7 @@
 import Database from "./Database";
 import moment from 'moment-timezone'
 import crypto from 'crypto'
+import { v4 as uuidv4 } from 'uuid'
 
 export default class Session {
     private database: Database
@@ -18,7 +19,7 @@ export default class Session {
         })
         const now = moment().tz('Asia/Jakarta').unix()
         if(!res) { throw new Error('Failed for generate the session: user was not found') }
-        const hash = crypto.randomBytes(200).toString('hex')
+        const hash = uuidv4()
         await this.database.session.create({
             userId: res.id,
             userEmail: email,
@@ -29,5 +30,22 @@ export default class Session {
             ip: null
         })
         return hash
+    }
+
+    public async isValid(hash: string): Promise<boolean> {
+        const res: any = await this.database.session.findOne({
+            where: { hash },
+            attributes: ['userEmail']
+        })
+        if(!res) { return false }
+        // Pastikan user verified dan juga tidak diban
+        const user: any = await this.database.user.findOne({
+            where: { email: res.userEmail },
+            attributes: ['banned', 'emailVerified']
+        })
+        if(!user) { return false }
+        if(user.banned) { return false }
+        if(!user.emailVerified) { return false }
+        return true
     }
 }

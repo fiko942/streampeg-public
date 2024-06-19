@@ -40,6 +40,7 @@ export default class Server {
         app.post('/auth/login', (req, res) => controller.auth.login(req, res, this.auth))
         app.post('/auth/register', (req, res) => controller.auth.register(req, res, this.auth))
         app.get('/auth/emailVerification', (req, res) => controller.auth.emailVerification(req, res, this.auth))
+        app.post('/session/isValid', (req, res) => controller.session.isValid(req, res, this.session))
     }
 
     public async start(): Promise<void> {
