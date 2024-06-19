@@ -13,7 +13,7 @@ const email = new Email()
 const encryption = new Encryption()
 const user = new User({ database, email })
 const session = new Session({ database })
-const auth = new Auth({ database, user, encryption, session })
+const auth = new Auth({ database, user, encryption, session, email })
 
 // @ts-ignore
 const server = new Server(process.env.SERVER_PORT, {

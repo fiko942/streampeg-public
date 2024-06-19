@@ -4,6 +4,7 @@ export default class Database {
     public user: ModelCtor<Model<any, any>>
     public session: ModelCtor<Model<any, any>>
     public emailVerificationCode: ModelCtor<Model<any, any>>
+    public emailResetPasswordToken: ModelCtor<Model<any, any>>
     private sequelize: Sequelize
 
     constructor() {  
@@ -74,6 +75,18 @@ export default class Database {
             alias: DataTypes.STRING,
             ip: DataTypes.STRING
         })
+        
+        this.emailResetPasswordToken = this.sequelize.define('emailResetPasswordToken', {
+            id: {
+                type: DataTypes.INTEGER,
+                primaryKey: true,
+                autoIncrement: true
+            },
+            email: DataTypes.STRING,
+            created: DataTypes.BIGINT,
+            expired: DataTypes.BIGINT,
+            hash: DataTypes.TEXT('long')
+        })
 
         this.init()
     }
@@ -82,7 +95,8 @@ export default class Database {
         const tables = [
             this.user,
             this.session,
-            this.emailVerificationCode
+            this.emailVerificationCode,
+            this.emailResetPasswordToken
         ]
         this.sequelize.sync().then(() => {
             console.log("Database synced!")

@@ -3,22 +3,27 @@ import Encryption from "./Encryption";
 import Session from "./Session";
 import User from "./User";
 import moment from 'moment-timezone'
+import { v4 as uuidv4 } from 'uuid'
+import Email from "./Email";
 
 export default class Auth {
     private database: Database
     private user: User
     private encryption: Encryption
     private session: Session
+    private email: Email
 
-    constructor({ database, user, encryption, session }: {
+    constructor({ database, user, encryption, session, email }: {
         database: Database,
         user: User,
         encryption: Encryption,
-        session: Session
+        session: Session,
+        email: Email
     }) {
         this.database = database
         this.user = user
         this.session = session
+        this.email = email
         this.encryption = encryption
     }
 
@@ -74,6 +79,80 @@ export default class Auth {
         })
         await this.database.emailVerificationCode.destroy({
             where: { email: res.email }
+        })
+    }
+    
+    public async forgotPassword(email: string): Promise<void> {
+        email = email.toLowerCase().trim()
+        // Cek apakah terdaftar
+        const detail = await this.user.detail(email, 'email')
+        if(!detail) { throw new Error('Akun tidak ditemukan') }
+        if(detail.banned) { throw new Error('Akun anda dinonaktifkan') }
+        if(!detail.emailVerified) { throw new Error('Akun anda belum teraktivasi') }
+
+        // Generate reset password token
+        const now = moment().tz('Asia/Jakarta').unix()
+        const hash = uuidv4()
+        await this.database.emailResetPasswordToken.create({
+            created: now,
+            expired: now + 1800,
+            email: email,
+            hash
+        })
+
+        // Kirim email
+        const url = `${process.env.FRONTEND_URL}/reset-password?c=${now}&h=${hash}`
+        const msg = 
+`Kami telah menerima permintaan ubah password Anda. Untuk melanjutkan klik link dibawah ini.
+
+Ketentuan: 
+        ‣ Link akan expired setelah 30 menit sejak pesan dikirim
+        
+Link: ${url}`
+        await this.email.sent(email, 'Ubah Password', msg)
+    }
+
+    public async getResetPassTokenDetail(created: number, hash: string): Promise<ResetPassDetail> {
+        const res: any = await this.database.emailResetPasswordToken.findOne({
+            where: { created, hash }
+        })
+        if(!res) { throw new Error('INVALID_TOKEN') }
+        const now = moment().tz("Asia/Jakarta").unix()
+        const expired = res.expired
+        if(now > expired) { throw new Error('EXPIRED_TOKEN') }
+        return {
+            email: res.email
+        }
+    }
+
+    public async resetPassword({ password, created, hash }: {
+        password: string,
+        created: string,
+        hash: string
+    }): Promise<void> {
+        const newPassword = atob(password).trim()
+        if(newPassword.length < 1) { throw new Error('Password terlalu pendek') }
+        const now = moment().tz('Asia/Jakarta').unix()
+        const res: any = await this.database.emailResetPasswordToken.findOne({
+            where: { hash, created }
+        })
+        if(!res) { throw new Error('INVALID_TOKEN') }
+        if(now > res.expired) { throw new Error('EXPIRED_TOKEN') }
+        const user = await this.user.detail(res.email,'email')
+        await this.database.user.update({
+            password: this.encryption.encrypt(newPassword)
+        }, {
+            where: {
+                id: user.id
+            }
+        })
+        // Remove all session from current user
+        await this.database.session.destroy({
+            where: { userEmail: user.email }
+        })
+        // Remove token
+        await this.database.emailResetPasswordToken.destroy({
+            where: { created, hash }
         })
     }
 }

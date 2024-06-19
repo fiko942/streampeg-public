@@ -41,6 +41,9 @@ export default class Server {
         app.post('/auth/register', (req, res) => controller.auth.register(req, res, this.auth))
         app.get('/auth/emailVerification', (req, res) => controller.auth.emailVerification(req, res, this.auth))
         app.post('/session/isValid', (req, res) => controller.session.isValid(req, res, this.session))
+        app.post('/auth/forgotPassword', (req, res) => controller.auth.forgotPassword(req, res, this.auth))
+        app.post('/auth/getResetPassTokenDetail', (req, res) => controller.auth.getResetPassTokenDetail(req, res, this.auth))
+        app.post('/auth/resetPassword', (req, res) => controller.auth.resetPassword(req, res, this.auth))
     }
 
     public async start(): Promise<void> {
