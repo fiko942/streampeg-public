@@ -48,4 +48,12 @@ export default class Session {
         if(!user.emailVerified) { return false }
         return true
     }
+
+    public async detail(hash: string): Promise<SessionDetail> {
+        const res: any = await this.database.session.findOne({
+            where: { hash }
+        })
+        if(!res) { throw new Error('INVALID_SESSION') }
+        return { id: res.userId, email: res.userEmail }
+    }
 }
