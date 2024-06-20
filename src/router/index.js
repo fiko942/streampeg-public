@@ -46,6 +46,11 @@ const router = createRouter({
       name: 'Reset Password',
       component: () => import('../views/auth/ResetPassword.vue'),
       meta: { title: "Reset Password" }
+    },
+    {
+      path: '/app',
+      name: "Dashboard",
+      component: () => import('../components/dashboard/dashboard/index.vue')
     }
   ]
 })

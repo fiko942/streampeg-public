@@ -1,0 +1,26 @@
+<script setup>
+    import icon from '@/assets/icon/streampeg-rectangle.png'
+    import config from '@/config'
+    import Icon from '@jamescoyle/vue-icon'
+    import { mdiBell, mdiAccountCircle } from '@mdi/js'
+</script>
+
+<style src="@/styles/DashboardContainer.scss"></style>
+
+<template>
+    <div class="dashboard-container-element">
+        <div class="heading bg-white px-4 py-2 shadow-xl flex">
+            <div class="left">
+                <router-link class="app flex items-center gap-2 w-fit" to="/app">
+                    <img :src="icon" :alt="config.app.name" class="icon w-8">
+                    <div class="text text-lg">{{ config.app.name }}</div>
+                </router-link>
+            </div>
+            <div class="right flex items-center w-fit ml-auto mr-0 gap-3">
+                <Icon type="mdi" :path="mdiBell"></Icon>
+                <Icon type="mdi" :path="mdiAccountCircle"></Icon>
+            </div>
+        </div>
+        <slot></slot>
+    </div>
+</template>
