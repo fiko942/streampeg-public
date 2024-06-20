@@ -1,3 +1,12 @@
+$sidebarHeight: calc(100vh - 48px);
+
 .dashboard-container-element {
-    
+    .sidebar-dashboard-element {
+        max-height: $sidebarHeight;
+        height: $sidebarHeight;
+    }
+
+    .ant-menu-root {
+        border-inline-end: unset !important;
+    }
 }

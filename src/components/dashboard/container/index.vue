@@ -3,6 +3,7 @@
     import config from '@/config'
     import Icon from '@jamescoyle/vue-icon'
     import { mdiBell, mdiAccountCircle } from '@mdi/js'
+    import Sidebar from './Sidebar.vue'
 </script>
 
 <style src="@/styles/DashboardContainer.scss"></style>
@@ -21,6 +22,11 @@
                 <Icon type="mdi" :path="mdiAccountCircle"></Icon>
             </div>
         </div>
-        <slot></slot>
+        <div class="flex-content flex">
+            <Sidebar />
+            <div class="right-main-content">
+                <slot></slot>
+            </div>
+        </div>
     </div>
 </template>

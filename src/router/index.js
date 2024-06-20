@@ -50,6 +50,13 @@ const router = createRouter({
     {
       path: '/app',
       name: "Dashboard",
+      component: () => import('../components/dashboard/dashboard/index.vue'),
+      meta: { title: "Dashboard" },
+    },
+    {
+      name: "Daftar Tugas",
+      path: '/app/task-list',
+      meta: { title: "Daftar Tugas" },
       component: () => import('../components/dashboard/dashboard/index.vue')
     }
   ]
