@@ -9,4 +9,13 @@ $sidebarHeight: calc(100vh - 48px);
     .ant-menu-root {
         border-inline-end: unset !important;
     }
+
+    .right-main-content {
+        width: 100%;
+        max-width: 100%;
+        overflow: auto;
+        height: $sidebarHeight;
+        max-height: $sidebarHeight;
+        position: relative;
+    }
 }
