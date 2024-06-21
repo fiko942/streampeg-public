@@ -3,7 +3,8 @@
     import Icon from '@jamescoyle/vue-icon'
     import {
         mdiViewDashboard ,
-        mdiServerNetwork 
+        mdiServerNetwork,
+        mdiClouds
     } from '@mdi/js'
     import {
         Menu,
@@ -45,6 +46,12 @@
                     <Icon type="mdi" :path="mdiServerNetwork" />
                 </template>
                 Daftar Tugas
+            </MenuItem>
+            <MenuItem key="/app/cloud-storage">
+                <template #icon>
+                    <Icon type="mdi" :path="mdiClouds" />
+                </template>
+                Penyimpanan Cloud
             </MenuItem>
         </Menu>
     </div>

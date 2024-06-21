@@ -58,6 +58,12 @@ const router = createRouter({
       path: '/app/task-list',
       meta: { title: "Daftar Tugas" },
       component: () => import('../components/dashboard/task-list/index.vue')
+    },
+    {
+      name: "Cloud Storage",
+      path: '/app/cloud-storage',
+      meta: { title: "Penyimpanan Cloud" },
+      component: () => import('../components/dashboard/cloud-storage/index.vue')
     }
   ]
 })
