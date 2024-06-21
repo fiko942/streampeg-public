@@ -5,6 +5,7 @@ import User from "./User";
 import moment from 'moment-timezone'
 import { v4 as uuidv4 } from 'uuid'
 import Email from "./Email";
+import Storage from "./Storage";
 
 export default class Auth {
     private database: Database
@@ -12,17 +13,20 @@ export default class Auth {
     private encryption: Encryption
     private session: Session
     private email: Email
+    private storage: Storage
 
-    constructor({ database, user, encryption, session, email }: {
+    constructor({ database, user, encryption, session, email, storage }: {
         database: Database,
         user: User,
         encryption: Encryption,
         session: Session,
-        email: Email
+        email: Email,
+        storage: Storage
     }) {
         this.database = database
         this.user = user
         this.session = session
+        this.storage = storage
         this.email = email
         this.encryption = encryption
     }
@@ -48,7 +52,7 @@ export default class Auth {
         password = password.trim()
         const now = moment().tz('Asia/Jakarta').unix()
         await this.user.sentMailVerification(email)
-        await this.database.user.create({
+        const u: any = await this.database.user.create({
             email,
             password: this.encryption.encrypt(password),
             name: email.split('@')[0],
@@ -58,6 +62,7 @@ export default class Auth {
             alias: null,
             ip: null
         })
+        await this.storage.setLimit(u.id, 0)
     }
 
     public async emailVerification(created: string, hash: string): Promise<void> {
@@ -80,6 +85,8 @@ export default class Auth {
         await this.database.emailVerificationCode.destroy({
             where: { email: res.email }
         })
+        const user = await this.user.detail(res.email, 'email')
+        await this.storage.setLimit(parseInt(user.id), 5120)
     }
     
     public async forgotPassword(email: string): Promise<void> {

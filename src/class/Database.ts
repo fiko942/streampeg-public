@@ -5,6 +5,8 @@ export default class Database {
     public session: ModelCtor<Model<any, any>>
     public emailVerificationCode: ModelCtor<Model<any, any>>
     public emailResetPasswordToken: ModelCtor<Model<any, any>>
+    public files: ModelCtor<Model<any, any>>
+    public userLimitStorage: ModelCtor<Model<any, any>>
     private sequelize: Sequelize
 
     constructor() {  
@@ -88,6 +90,38 @@ export default class Database {
             hash: DataTypes.TEXT('long')
         })
 
+        this.files = this.sequelize.define('files', {
+            id: {
+                type: DataTypes.INTEGER,
+                primaryKey: true,
+                autoIncrement: true
+            },
+            originalName: DataTypes.STRING,
+            localPath: DataTypes.STRING,
+            bytesSize: DataTypes.BIGINT,
+            created: DataTypes.BIGINT,
+            userId: DataTypes.INTEGER,
+            userEmail: DataTypes.STRING,
+            mimeType: DataTypes.STRING,
+            alias: DataTypes.TEXT('long'),
+            aliasShare: DataTypes.TEXT('long'),
+            publicAccess: DataTypes.BOOLEAN,
+            folder: {
+                type: DataTypes.STRING,
+                defaultValue: 'home' // home, trash, storage
+            }
+        })
+
+        this.userLimitStorage = this.sequelize.define('userLimitStorage', {
+            id: {
+                type: DataTypes.INTEGER,
+                primaryKey: true,
+                autoIncrement: true
+            },
+            bytesLimit: DataTypes.BIGINT,
+            userId: DataTypes.INTEGER,
+        })
+
         this.init()
     }
 
@@ -96,7 +130,9 @@ export default class Database {
             this.user,
             this.session,
             this.emailVerificationCode,
-            this.emailResetPasswordToken
+            this.emailResetPasswordToken,
+            this.files,
+            this.userLimitStorage
         ]
         this.sequelize.sync().then(() => {
             console.log("Database synced!")

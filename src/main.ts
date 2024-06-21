@@ -7,13 +7,15 @@ import User from "./class/User"
 import Session from "./class/Session"
 import Auth from "./class/Auth"
 import Email from "./class/Email"
+import Storage from "./class/Storage"
 
 const database = new Database()
 const email = new Email()
 const encryption = new Encryption()
 const user = new User({ database, email })
 const session = new Session({ database })
-const auth = new Auth({ database, user, encryption, session, email })
+const storage = new Storage({database})
+const auth = new Auth({ database, user, encryption, session, email, storage })
 
 // @ts-ignore
 const server = new Server(process.env.SERVER_PORT, {
@@ -22,5 +24,6 @@ const server = new Server(process.env.SERVER_PORT, {
     session,
     encryption,
     user,
+    storage
 })
 server.start()

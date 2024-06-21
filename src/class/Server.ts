@@ -8,6 +8,7 @@ import Auth from './Auth'
 import cors from 'cors'
 import BodyParser from 'body-parser'
 import bodyParser from 'body-parser'
+import Storage from './Storage'
 
 export default class Server {
     private port: number
@@ -17,15 +18,17 @@ export default class Server {
     private encryption: Encryption
     private user: User
     private database: Database
+    private storage: Storage
     
     constructor(port: number, {
-        auth, session, encryption, user, database
+        auth, session, encryption, user, database, storage
     }: { 
         auth: Auth,
         session: Session,
         encryption: Encryption,
         user: User,
-        database: Database
+        database: Database,
+        storage: Storage
      }) {
         this.port = port
         this.app = null
@@ -34,6 +37,7 @@ export default class Server {
         this.encryption = encryption
         this.user = user
         this.database = database
+        this.storage = storage
     }
     
     private prepareRoute(app: Application): void {
