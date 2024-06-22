@@ -55,6 +55,7 @@ export default class Server {
         app.post('/auth/getResetPassTokenDetail', (req, res) => controller.auth.getResetPassTokenDetail(req, res, this.auth))
         app.post('/auth/resetPassword', (req, res) => controller.auth.resetPassword(req, res, this.auth))
         app.post('/storage/uploadFile', upload.single('file'), (req, res) => controller.storage.uploadFile(req, res, this.storage))
+        app.get('/storage/stats', (req, res) => controller.storage.stats(req, res, this.storage))
     }
 
     public async start(): Promise<void> {

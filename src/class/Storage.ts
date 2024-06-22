@@ -72,4 +72,24 @@ export default class Storage {
             })
         }
     }
+
+    public async stats(sessionHash: string): Promise<StorageStats> {
+        const sessionDetail = await this.session.detail(sessionHash)
+        const targetDir = path.join(this.localDirectory, `${sessionDetail.id}_${sessionDetail.email}`)
+        if(!fs.existsSync(targetDir)) { fs.mkdirSync(targetDir) } // Init dir if not exists
+        const limit = await this.getLimit(sessionDetail.id)
+        // Calculate the used files
+        let usedBytes = 0
+        for(const file of fs.readdirSync(targetDir).map(x => path.join(targetDir, x))) {
+            const stat = fs.statSync(file)
+            usedBytes+= stat.size
+        }
+
+        // Get the used percentage  
+        return {
+            used: usedBytes,
+            limit,
+            usedPercentage: Math.round((usedBytes / limit) * 100)
+        }
+    }
 }

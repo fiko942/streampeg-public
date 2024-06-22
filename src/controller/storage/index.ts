@@ -1,5 +1,7 @@
+import stats from "./stats";
 import uploadFile from "./uploadFIle";
 
 export default {
-    uploadFile
+    uploadFile,
+    stats
 }
