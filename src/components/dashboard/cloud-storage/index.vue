@@ -19,6 +19,7 @@
     import config from '@/config'
     import request from '@/utils/request'
     import FileIcons from 'file-icons-vue'
+    import formatBytes from '@/utils/formatBytes'
 
     const folders = [
         { name: "My Drive", key: "my_drive", icon: mdiTapeDrive },
@@ -34,6 +35,16 @@
     const loadFileLoading = ref(false)
     const search = ref('')
     const page = ref(0)
+    const storageStats = ref({ used: 0, limit: 0, usedPercentage: 100 })
+    
+    const refreshStorageStats = () => {
+        const stats = request('/storage/stats', 'GET')
+            .then((data) => {
+                storageStats.value = data.stats
+            }).catch(err => console.error(err.message || err))
+    }
+
+    refreshStorageStats()
 
     watch([uploadFileObj], () => {
         // Upload the file
@@ -46,7 +57,8 @@
             request('/storage/UploadFile', "POST", fd, percent => {
                 uploadPercentage.value = percent
             }).then(() => {
-                
+                refreshStorageStats()
+                uploadPercentage.value = 100
             }).catch(err => {
                 console.error(err)
             }).finally(() => uploadLoading.value = false)
@@ -96,8 +108,8 @@
                  </div>
                  <!-- Storage bar -->
                   <div class="mt-4">
-                    <Progress :percent="50" :showInfo="false" class="w-full" size="small" />
-                    <div class="text-xs text-gray-600 whitespace-nowrap">7.5 GB digunakan dari 7.5GB</div>
+                    <Progress :percent="storageStats.usedPercentage" :showInfo="false" class="w-full" size="small" />
+                    <div class="text-xs text-gray-600 whitespace-nowrap">{{ formatBytes(storageStats.used, 1) }} digunakan dari {{ formatBytes(storageStats.limit, 1) }}</div>
                   </div>
             </div>
             <div class="w-full my-4 mx-3 bg-white rounded-xl py-2 px-4 ml-0 shadow-2xl">
@@ -138,7 +150,7 @@
             <div class="file flex items-center px-4 py-3" v-if="uploadFileObj !== null">
                 <FileIcons :name="uploadFileObj.name" width="30" height="30" />
                 <div class="info ml-2 text-gray-700 text-sm">
-                    <div class="name whitespace-nowrap">{{uploadFileObj.name}}</div>
+                    <div class="name whitespace-nowrap upload-filename">{{uploadFileObj.name}}</div>
                 </div>
                 <Progress :percent="uploadPercentage" :data-loading="uploadLoading" type='circle' class="upload-percentage-bar ml-auto mr-0" :format="''" />
             </div>
