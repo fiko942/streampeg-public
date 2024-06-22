@@ -108,7 +108,7 @@ export default class Database {
             publicAccess: DataTypes.BOOLEAN,
             folder: {
                 type: DataTypes.STRING,
-                defaultValue: 'home' // home, trash, storage
+                defaultValue: 'my_drive' // my_drive, trash
             }
         })
 

@@ -9,6 +9,12 @@ import cors from 'cors'
 import BodyParser from 'body-parser'
 import bodyParser from 'body-parser'
 import Storage from './Storage'
+import multer, {Multer} from 'multer'
+
+const storage = multer.memoryStorage()
+const upload = multer({
+    storage
+})
 
 export default class Server {
     private port: number
@@ -48,6 +54,7 @@ export default class Server {
         app.post('/auth/forgotPassword', (req, res) => controller.auth.forgotPassword(req, res, this.auth))
         app.post('/auth/getResetPassTokenDetail', (req, res) => controller.auth.getResetPassTokenDetail(req, res, this.auth))
         app.post('/auth/resetPassword', (req, res) => controller.auth.resetPassword(req, res, this.auth))
+        app.post('/storage/uploadFile', upload.single('file'), (req, res) => controller.storage.uploadFile(req, res, this.storage))
     }
 
     public async start(): Promise<void> {

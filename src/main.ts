@@ -14,7 +14,7 @@ const email = new Email()
 const encryption = new Encryption()
 const user = new User({ database, email })
 const session = new Session({ database })
-const storage = new Storage({database})
+const storage = new Storage({ database, session, user })
 const auth = new Auth({ database, user, encryption, session, email, storage })
 
 // @ts-ignore
