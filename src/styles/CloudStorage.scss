@@ -1,0 +1,16 @@
+.upload-percentage-bar {
+    .ant-progress-inner {
+        width: 22px !important;
+        height: 22px !important;
+    }
+    
+    .ant-progress-text {
+        font-size: 8px;
+    }
+
+    &[data-loading="true"] {
+        span.ant-progress-text {
+            display: none;
+        }
+    }
+}

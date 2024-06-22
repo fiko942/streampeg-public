@@ -1,9 +1,149 @@
+<style src="file-icons-js/css/style.css"></style>
+<style src="@/styles/CloudStorage.scss"></style>
+
 <script setup>
     import DashboardContainer from '../container/index.vue'
+    import {ref, watch} from 'vue'
+    import Icon from '@jamescoyle/vue-icon'
+    import {
+        mdiTapeDrive,
+        mdiTrashCan,
+        mdiPlus,
+        mdiFile,
+        mdiFolder,
+        mdiClose
+    } from '@mdi/js'
+    import { Progress, Dropdown, Menu, MenuItem, Input } from 'ant-design-vue'
+    import axios from 'axios'
+    import FormData from 'form-data'
+    import config from '@/config'
+    import request from '@/utils/request'
+    import FileIcons from 'file-icons-vue'
+
+    const folders = [
+        { name: "My Drive", key: "my_drive", icon: mdiTapeDrive },
+        { name: "Trash", key: "trash", icon: mdiTrashCan }
+    ]
+    const activeFolder = ref("my_drive")
+    const inputUploadFileRef = ref(null)
+    const uploadFileObj = ref(null)
+    
+    const uploadLoading = ref(false)
+    const showUploadProgress = ref(false)
+    const uploadPercentage = ref(0)
+    const loadFileLoading = ref(false)
+    const search = ref('')
+    const page = ref(0)
+
+    watch([uploadFileObj], () => {
+        // Upload the file
+        if(uploadLoading.value) { return }
+        if(uploadFileObj.value) {
+            showUploadProgress.value = true
+            uploadLoading.value = true
+            const fd = new FormData()
+            fd.append('file', uploadFileObj.value)
+            request('/storage/UploadFile', "POST", fd, percent => {
+                uploadPercentage.value = percent
+            }).then(() => {
+                
+            }).catch(err => {
+                console.error(err)
+            }).finally(() => uploadLoading.value = false)
+        }
+    })
+
+    const handlePickFile = e => {
+        const file = e.target.files[0]
+        uploadFileObj.value = file ? file : null
+    }
 </script>
 
 <template>
     <DashboardContainer>
-        Cloud Storage
+        <!-- Input file upload -->
+        <input type='file' ref="inputUploadFileRef" style="display: none" 
+            @change="handlePickFile"
+        />
+        <!-- Header -->
+        <div class="flex w-full">
+            <div class="py-4 px-8 w-fit">
+                <!-- New button -->
+                <Dropdown :trigger="['contextmenu', 'click']">
+                    <button class="flex items-center gap-2  bg-white rounded-lg w-fit py-2 px-5 shadow-lg">
+                        <Icon type="mdi" :path="mdiPlus" />
+                        <div class="text">New</div>
+                    </button>
+                    <template #overlay>
+                        <Menu>
+                            <MenuItem @click="() => inputUploadFileRef.click()" :disabled="uploadLoading">
+                                <div class="flex items-center gap-2">
+                                    <Icon type="mdi" :path="mdiFile" :size="18" class="text-gray-600" />
+                                    <div class="text text-gray-600">Upload File</div>
+                                </div>
+                            </MenuItem>
+                        </Menu>
+                    </template>
+                </Dropdown>
+                <!-- Folders -->
+                 <div class="folders flex flex-col mt-6">
+                    <div :class="`folder flex items-center py-1 px-4 gap-2 rounded-2xl w-full cursor-pointer ${activeFolder === folder.key ? ' bg-blue-200' : 'hover:bg-gray-200'}`" 
+                        v-for="folder in folders"
+                        @click="() => activeFolder = folder.key">
+                        <Icon type="mdi" :path="folder.icon" :size="17" />
+                        <div class="name whitespace-nowrap text-sm">{{ folder.name }}</div>
+                    </div>
+                 </div>
+                 <!-- Storage bar -->
+                  <div class="mt-4">
+                    <Progress :percent="50" :showInfo="false" class="w-full" size="small" />
+                    <div class="text-xs text-gray-600 whitespace-nowrap">7.5 GB digunakan dari 7.5GB</div>
+                  </div>
+            </div>
+            <div class="w-full my-4 mx-3 bg-white rounded-xl py-2 px-4 ml-0 shadow-2xl">
+                <!-- Header -->
+                 <div class="flex items-center w-full">
+                    <!-- Left of header -->
+                     <div>
+                        <Input 
+                            placeholder="Cari"
+                            class="rounded-xl"
+                            :value="search"
+                            @keyup="e => search = e.target.value"
+                        />
+                     </div>
+                    <!-- Right of header -->
+                    <div class="flex items-center w-fit ml-auto mr-0">
+                        <Icon :path="mdiFolder" type="mdi" class="text-gray-600" :size="18" />
+                        <div class="text-sm font-light ml-1 text-gray-600">
+                            {{ folders.find(x => x.key === activeFolder).name }}
+                        </div>
+                    </div>
+                 </div>
+            </div>
+        </div>
+        <div class="flex items-center w-full py-4 px-8">
+            
+        </div>  
+        <!-- Right floating upload -->
+        <div class="fixed bg-white bottom-4 right-4 shadow-xl rounded-2xl overflow-hidden" style="width: 300px" v-if="showUploadProgress">
+            <div class="flex items-center bg-blue-100 px-5 py-3">
+                <div class="text-sm">{{ uploadLoading ? 'Mengupload 1 File ...' : 'Upload Selesai' }}</div>
+                <div class="flex items-center gap-2 w-fit ml-auto mr-0" v-if="!uploadLoading">
+                    <button @click="() => showUploadProgress = false">
+                        <Icon type="mdi" :path="mdiClose" :size="20" />
+                    </button>
+                </div>
+            </div>
+            <div class="file flex items-center px-4 py-3" v-if="uploadFileObj !== null">
+                <FileIcons :name="uploadFileObj.name" width="30" height="30" />
+                <div class="info ml-2 text-gray-700 text-sm">
+                    <div class="name whitespace-nowrap">{{uploadFileObj.name}}</div>
+                </div>
+                <Progress :percent="uploadPercentage" :data-loading="uploadLoading" type='circle' class="upload-percentage-bar ml-auto mr-0" :format="''" />
+            </div>
+        </div>
+        <!-- Left default folder -->
+         <!-- End of left default folder -->
     </DashboardContainer>
 </template>

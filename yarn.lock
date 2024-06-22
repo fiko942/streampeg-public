@@ -1576,6 +1576,15 @@ fastq@^1.6.0:
   dependencies:
     reusify "^1.0.4"
 
+file-icons-js@websemantics/file-icons-js:
+  version "1.1.0"
+  resolved "https://codeload.github.com/websemantics/file-icons-js/tar.gz/8b397223dc14fa57600f1b06c787dfd2107c4449"
+
+file-icons-vue@^1.2.7:
+  version "1.2.7"
+  resolved "https://registry.yarnpkg.com/file-icons-vue/-/file-icons-vue-1.2.7.tgz#57415849cfc77723737a448e4faacc42f827cb5e"
+  integrity sha512-7dqft4ZnDFFoYw2fsdTNTbGiss+X1muhP7POsMhOkxSjQXUSAZ3cRJ0WaTzVFiF2XnPRarosncYA7jaAB2Gw5w==
+
 fill-range@^7.1.1:
   version "7.1.1"
   resolved "https://registry.npmjs.org/fill-range/-/fill-range-7.1.1.tgz"
