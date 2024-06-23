@@ -91,7 +91,7 @@ import config from '@/config';
             <div class="actions w-full flex items-center mt-5">
                 <button class="flex items-center gap-2 py-1 px-4 rounded-2xl border-2 hover:bg-blue-100" @click="() => {
                     message.info('Url telah disalin')
-                    const url = `${config.api.base}/storage/file?share=${detail.aliasShare}&utm=share`
+                    const url = `${config.api.base}/storage/dl?share=${detail.aliasShare}&utm=share`
                     copy(url)
                 }" v-if="detail.publicAccess">
                     <Icon type="mdi" :path="mdiLink" :size="25" class="text-blue-800" />
