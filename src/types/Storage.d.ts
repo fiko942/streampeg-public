@@ -6,4 +6,15 @@ declare global {
         used: number;
         usedPercentage: number;
     }
+
+    interface StorageFile {
+        alias: string;
+        originalName: string;
+        size: number;
+        mimeType: string;
+        folder: "my_drive" | "trash";
+        aliasShare: string | null;
+        publicAccess: boolean;
+        created: number;
+    }
 }

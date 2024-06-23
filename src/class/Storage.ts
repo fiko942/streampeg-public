@@ -5,6 +5,7 @@ import Session from "./Session";
 import User from "./User";
 import { v4 as uuidv4 } from 'uuid'
 import moment from "moment-timezone";
+import { Op, Sequelize } from "sequelize";
 
 export default class Storage {
     private database: Database
@@ -91,5 +92,41 @@ export default class Storage {
             limit,
             usedPercentage: Math.round((usedBytes / limit) * 100)
         }
+    }
+
+    public async files(sessionHash: string, search: string, page: number, folder: string): Promise<StorageFile[]> {
+        let _: StorageFile[] = []
+        const detail = await this.session.detail(sessionHash)
+        const limit = 30
+        const res: any = await this.database.files.findAll({
+            where: {
+                userId: detail.id,
+                userEmail: detail.email,
+                [Op.and]: [
+                    Sequelize.where(Sequelize.fn('LOWER', Sequelize.col('originalName')), {
+                        [Op.like]: `%${search.trim().toLowerCase()}%`
+                    })
+                ],
+                folder
+            },
+            limit: limit,
+            offset: page * limit,
+            order: [
+                ['created', 'DESC']
+            ]
+        })
+        for(const item of res){
+            _.push({
+                alias: item.alias,
+                originalName: item.originalName,
+                size: item.bytesSize,
+                mimeType: item.mimeType,
+                folder: item.folder,
+                aliasShare: item.aliasShare,
+                publicAccess: item.publicAccess,
+                created: item.created
+            })
+        }
+        return _
     }
 }
