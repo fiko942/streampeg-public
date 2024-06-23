@@ -216,4 +216,23 @@ export default class Storage {
             publicAccess: res.publicAccess
         }
     }
+
+    public async changeFolder(alias: string, folder: string): Promise<void> {
+        await this.database.files.update({
+            folder
+        }, { where: { alias } })
+    }
+
+    public async remove(aliases: string[]): Promise<void> {
+        for(const alias of aliases) {
+            const res: any = await this.database.files.findOne({
+                where: { alias },
+                attributes: ['userId', 'userEmail']
+            })
+            if(!res) { continue }
+            const filePath = path.join(this.localDirectory, `${res.userId}_${res.userEmail}`, alias)
+            if(fs.existsSync(filePath)) { fs.unlinkSync(filePath) }
+            await this.database.files.destroy({ where: { alias } })
+        }
+    }
 }

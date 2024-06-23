@@ -1,9 +1,11 @@
+import changeFolder from "./changeFolder";
 import changePublicAccess from "./changePublicAccess";
 import dl from "./dl";
 import download from "./download";
 import fileInformation from "./fileInformation";
 import files from "./files";
 import preview from "./preview";
+import remove from "./remove";
 import shareDetail from "./shareDetail";
 import stats from "./stats";
 import uploadFile from "./uploadFIle";
@@ -17,5 +19,7 @@ export default {
     shareDetail,
     changePublicAccess,
     dl,
-    fileInformation
+    fileInformation,
+    changeFolder,
+    remove
 }
