@@ -2,6 +2,7 @@ import changeFolder from "./changeFolder";
 import changePublicAccess from "./changePublicAccess";
 import dl from "./dl";
 import download from "./download";
+import emptyTrash from "./emptyTrash";
 import fileInformation from "./fileInformation";
 import files from "./files";
 import preview from "./preview";
@@ -21,5 +22,6 @@ export default {
     dl,
     fileInformation,
     changeFolder,
-    remove
+    remove,
+    emptyTrash
 }

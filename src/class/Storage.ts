@@ -235,4 +235,13 @@ export default class Storage {
             await this.database.files.destroy({ where: { alias } })
         }
     }
+
+    public async emptyTrash(session: string): Promise<void> {
+        const detail = await this.session.detail(session)
+        const res: any = await this.database.files.findAll({
+            where: { folder: "trash", userId: detail.id, userEmail: detail.email },
+            attributes: ['alias']
+        })
+        await this.remove(res.map((x: any) => x.alias))
+    }
 }

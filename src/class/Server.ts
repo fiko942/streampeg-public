@@ -65,6 +65,7 @@ export default class Server {
         app.post('/storage/fileInformation', (req, res) => controller.storage.fileInformation(req, res, this.storage))
         app.post('/storage/changeFolder', (req, res) => controller.storage.changeFolder(req, res, this.storage))
         app.post('/storage/remove', (req, res) => controller.storage.remove(req, res, this.storage))
+        app.post('/storage/emptyTrash', (req, res) => controller.storage.emptyTrash(req, res, this.storage))
     }
 
     public async start(): Promise<void> {
