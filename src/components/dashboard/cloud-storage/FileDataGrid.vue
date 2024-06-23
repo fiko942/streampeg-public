@@ -20,7 +20,7 @@ import moment from 'moment-timezone'
 import config from '@/config'
 import Cookies from 'vue-cookies'
 
-const emits = defineEmits(['onLoadMore', 'onShare'])
+const emits = defineEmits(['onLoadMore', 'onShare', 'onFileInformation'])
 
 const columns = [
     {
@@ -122,7 +122,7 @@ const download = alias => {
                                 <Icon :path="mdiShareVariantOutline" type="mdi" :size="18" />
                                 <div class="text text-sm">Bagikan</div>
                             </div>
-                            <div class="item rounded-lg hover:bg-gray-300 px-3 py-1 cursor-pointer flex items-center gap-1">
+                            <div class="item rounded-lg hover:bg-gray-300 px-3 py-1 cursor-pointer flex items-center gap-1" @click="emits('onFileInformation', record.alias)">
                                 <Icon :path="mdiInformationOutline" type="mdi" :size="18" />
                                 <div class="text text-sm">Informasi File</div>
                             </div>

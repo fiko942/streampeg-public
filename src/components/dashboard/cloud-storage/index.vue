@@ -14,15 +14,14 @@
         mdiClose
     } from '@mdi/js'
     import { Progress, Dropdown, Menu, MenuItem, Input, Empty } from 'ant-design-vue'
-    import axios from 'axios'
     import FormData from 'form-data'
-    import config from '@/config'
     import request from '@/utils/request'
     import FileIcons from 'file-icons-vue'
     import formatBytes from '@/utils/formatBytes'
     import { useDebounce } from '@vueuse/core'
     import FileDataGrid from './FileDataGrid.vue'
     import ShareAliasDialog from './ShareAliasDialog.vue'
+    import FileInformation from './FileInformation.vue'
 
     const folders = [
         { name: "My Drive", key: "my_drive", icon: mdiTapeDrive },
@@ -42,9 +41,10 @@
     const searchDebounced = useDebounce(search, 500)
     const files = ref([])
     const shareAliasSelect = ref(null)
+    const fileInformationAlias = ref(null)
 
     const refreshStorageStats = () => {
-        const stats = request('/storage/stats', 'GET')
+        request('/storage/stats', 'GET')
             .then((data) => {
                 storageStats.value = data.stats
             }).catch(err => console.error(err.message || err))
@@ -119,6 +119,11 @@
                 }
             }"
         />
+        <FileInformation
+            :alias="fileInformationAlias"
+            :open="Boolean(fileInformationAlias)"
+            @close="() => fileInformationAlias = null"
+        />
         <!-- Input file upload -->
         <input type='file' ref="inputUploadFileRef" style="display: none" 
             @change="handlePickFile"
@@ -192,6 +197,7 @@
                             if(!loadFileLoading) { page+= 1 }
                         }"
                         @onShare="alias => shareAliasSelect = alias"
+                        @onFileInformation="alias => fileInformationAlias = alias"
                     />
             </div>
         </div>
