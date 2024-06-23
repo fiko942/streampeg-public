@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, onUnmounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref, defineEmits } from 'vue'
 import {
     Table,
     Tooltip,
@@ -20,6 +20,8 @@ import moment from 'moment-timezone'
 import config from '@/config'
 import Cookies from 'vue-cookies'
 
+const emits = defineEmits(['onLoadMore'])
+
 const columns = [
     {
         title: "Name",
@@ -37,7 +39,7 @@ const columns = [
         key: "action",
         fixed: 'right',
         align: 'right',
-        width: 50
+        width: 50,
     }
 ]
 
@@ -46,8 +48,25 @@ const screenSize = ref({width: window.innerWidth, height: window.innerHeight})
 const handleResize = () => {
     screenSize.value = {width: window.innerWidth, height: window.innerHeight}
 }
-onMounted(() => window.addEventListener('resize', handleResize))
-onUnmounted(() => window.removeEventListener('resize', handleResize))
+
+const handleTableScroll = (e) => {
+    let maxScroll = e.target.scrollHeight - e.target.clientHeight
+      let currentScroll = e.target.scrollTop
+      if (currentScroll === maxScroll) {
+        emits('onLoadMore')
+      }
+}
+
+onMounted(() => {
+    window.addEventListener('resize', handleResize)
+    document.querySelector('.ant-table-body').addEventListener('scroll', handleTableScroll)
+})
+onUnmounted(() => {
+    window.removeEventListener('resize', handleResize)
+    try {
+        document.querySelector('.ant-table-body').removeEventListener('scroll', handleTableScroll)
+    } catch(err) {}
+})
 
 const openPreview = alias => {
     const url = `${config.api.base}/storage/preview/${alias}?h=${Cookies.get('session')}`
@@ -63,7 +82,7 @@ const openPreview = alias => {
         <template #bodyCell="{ column, record }">
             <template v-if="column.key === 'name'">
                 <div class="file flex items-center gap-2">
-                    <FileIcon :name="record.originalName" :width="30" :height="30" />
+                    <FileIcon :name="record.originalName" width="30" height="30" />
                     <div class="name font-semibold text-sm text-gray-700">{{ record.originalName }}</div>
                     <Tooltip title="Shared" :arrow="false"
                         v-if="record.publicAccess"

@@ -49,16 +49,25 @@
     }
 
     const refreshFiles = () => {
+        loadFileLoading.value = true
         request('/storage/files/'+activeFolder.value, 'POST', {
             search: search.value,
             page: page.value
         }).then((data) => {
-            files.value = data.files
+            for(const file of data.files) {
+                const i = files.value.findIndex(x => x.alias == file.alias)
+                console.log(i)
+                if(i<0) {
+                    files.value.push(file)
+                }
+            }
         }).catch(err => console.error(err.message || err))
+        .finally(() => loadFileLoading.value = false)
     }
 
     watch([activeFolder, searchDebounced], () => {
         page.value = 0
+        files.value = []
         refreshFiles()
     })
 
@@ -164,7 +173,11 @@
                     v-if="files.length < 1"
                 />
                 <!-- Files data grid -->
-                 <FileDataGrid :files="files" v-if="files.length > 0" />
+                 <FileDataGrid :files="files" v-if="files.length > 0"
+                        @onLoadMore="() => {
+                            if(!loadFileLoading) { page+= 1 }
+                        }"
+                    />
             </div>
         </div>
         <div class="flex items-center w-full py-4 px-8">
