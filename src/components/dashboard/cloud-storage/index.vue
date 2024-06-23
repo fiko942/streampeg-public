@@ -48,19 +48,19 @@
             }).catch(err => console.error(err.message || err))
     }
 
-    const refreshFiles = () => {
+    const refreshFiles = (_page) => {
         loadFileLoading.value = true
         request('/storage/files/'+activeFolder.value, 'POST', {
             search: search.value,
-            page: page.value
+            page: _page ? _page : page.value
         }).then((data) => {
             for(const file of data.files) {
                 const i = files.value.findIndex(x => x.alias == file.alias)
-                console.log(i)
                 if(i<0) {
                     files.value.push(file)
                 }
             }
+            files.value.sort((b, a) => a.created - b.created)
         }).catch(err => console.error(err.message || err))
         .finally(() => loadFileLoading.value = false)
     }
@@ -91,6 +91,7 @@
             }).then(() => {
                 refreshStorageStats()
                 uploadPercentage.value = 100
+                refreshFiles(0)
             }).catch(err => {
                 console.error(err)
             }).finally(() => uploadLoading.value = false)
