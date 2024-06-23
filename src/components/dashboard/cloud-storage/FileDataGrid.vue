@@ -72,6 +72,11 @@ const openPreview = alias => {
     const url = `${config.api.base}/storage/preview/${alias}?h=${Cookies.get('session')}`
     window.open(url, '_blank')
 }
+
+const download = alias => {
+    const url = `${config.api.base}/storage/download/${alias}`
+    window.open(url, '_blank')
+}
 </script>
 
 <template>
@@ -109,7 +114,7 @@ const openPreview = alias => {
                                 <Icon :path="mdiOpenInNew" type="mdi" :size="18" />
                                 <div class="text text-sm">Preview</div>
                             </div>
-                            <div class="item rounded-lg hover:bg-gray-300 px-3 py-1 cursor-pointer flex items-center gap-1">
+                            <div class="item rounded-lg hover:bg-gray-300 px-3 py-1 cursor-pointer flex items-center gap-1" @click="download(record.alias)">
                                 <Icon :path="mdiDownload" type="mdi" :size="18" />
                                 <div class="text text-sm">Unduh</div>
                             </div>
