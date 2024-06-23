@@ -13,7 +13,7 @@ import {
     mdiFolder,
     mdiClose
 } from '@mdi/js'
-import { Progress, Dropdown, Menu, MenuItem, Input, Empty, message } from 'ant-design-vue'
+import { Progress, Dropdown, Menu, MenuItem, Input, Empty, message, Modal } from 'ant-design-vue'
 import FormData from 'form-data'
 import request from '@/utils/request'
 import FileIcons from 'file-icons-vue'
@@ -42,6 +42,17 @@ const searchDebounced = useDebounce(search, 500)
 const files = ref([])
 const shareAliasSelect = ref(null)
 const fileInformationAlias = ref(null)
+const strokeColor = ref('red')
+
+watch(storageStats, () => {
+    if(storageStats.value.usedPercentage >= 95) {
+        strokeColor.value = 'red'
+    } else if(storageStats.value.usedPercentage >= 80 && storageStats.value.usedPercentage < 95) {
+        strokeColor.value = 'orange'
+    } else {
+        strokeColor.value = undefined
+    }
+})
 
 const refreshStorageStats = () => {
     request('/storage/stats', 'GET')
@@ -117,6 +128,23 @@ const removeFileFromList = alias => {
     files.value = files.value.filter(x => x.alias !== alias)
     refreshStorageStats()
 }
+
+const handleEmptyTrash = () => {
+    Modal.confirm({
+        title: "Konfirmasi",
+        centered: true,
+        content: "Anda yakin ingin menghapus seluruh file di Trash secara permanen ?",
+        onOk() {
+            request('/storage/emptyTrash', 'POST')
+                .then(() => {
+                    refreshStorageStats()
+                    files.value = []
+                }).catch(err => {
+                    message.error(err.message || err)
+                })
+        }
+    })
+}
 </script>
 
 <template>
@@ -162,11 +190,15 @@ const removeFileFromList = alias => {
                 </div>
                 <!-- Storage bar -->
                 <div class="mt-4">
-                    <Progress :percent="storageStats.usedPercentage" :showInfo="false" class="w-full" size="small" />
+                    <Progress :percent="storageStats.usedPercentage" :showInfo="false" class="w-full" size="small" :stroke-color="strokeColor" />
                     <div class="text-xs text-gray-600 whitespace-nowrap">{{ formatBytes(storageStats.used, 1) }}
                         digunakan dari {{
                             formatBytes(storageStats.limit, 1) }}</div>
                 </div>
+                <!-- Empty trash -->
+                 <div v-if="activeFolder === 'trash' && files.length > 0">
+                    <button class="text-sm mt-4 text-gray-600 bg-gray-300 rounded-lg px-2 py-1 w-full text-left hover:bg-gray-200" @click="handleEmptyTrash()">Kosongkan <b>Trash</b></button>
+                 </div>
             </div>
             <div class="w-full my-4 mx-3 bg-white rounded-xl py-2 px-4 ml-0 shadow-2xl pb-0 mb-0">
                 <!-- Header -->

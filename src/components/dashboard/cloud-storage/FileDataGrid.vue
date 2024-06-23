@@ -89,7 +89,9 @@ const deletePermanently = r => {
         okText: "Ya",
         cancelText: "Batal",
         onOk() {
-            emits('removeFile', r.alias)
+            setTimeout(() => {
+                emits('removeFile', r.alias)
+            }, 1500)
             request('/storage/remove', 'POST', { aliases: [r.alias] })
             .then(() => {
             })
