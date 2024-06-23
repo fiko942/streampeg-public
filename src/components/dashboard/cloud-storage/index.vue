@@ -13,13 +13,15 @@
         mdiFolder,
         mdiClose
     } from '@mdi/js'
-    import { Progress, Dropdown, Menu, MenuItem, Input } from 'ant-design-vue'
+    import { Progress, Dropdown, Menu, MenuItem, Input, Empty } from 'ant-design-vue'
     import axios from 'axios'
     import FormData from 'form-data'
     import config from '@/config'
     import request from '@/utils/request'
     import FileIcons from 'file-icons-vue'
     import formatBytes from '@/utils/formatBytes'
+    import { useDebounce } from '@vueuse/core'
+    import FileDataGrid from './FileDataGrid.vue'
 
     const folders = [
         { name: "My Drive", key: "my_drive", icon: mdiTapeDrive },
@@ -36,7 +38,9 @@
     const search = ref('')
     const page = ref(0)
     const storageStats = ref({ used: 0, limit: 0, usedPercentage: 100 })
-    
+    const searchDebounced = useDebounce(search, 500)
+    const files = ref([])
+
     const refreshStorageStats = () => {
         const stats = request('/storage/stats', 'GET')
             .then((data) => {
@@ -44,6 +48,25 @@
             }).catch(err => console.error(err.message || err))
     }
 
+    const refreshFiles = () => {
+        request('/storage/files/'+activeFolder.value, 'POST', {
+            search: search.value,
+            page: page.value
+        }).then((data) => {
+            files.value = data.files
+        }).catch(err => console.error(err.message || err))
+    }
+
+    watch([activeFolder, searchDebounced], () => {
+        page.value = 0
+        refreshFiles()
+    })
+
+    watch([page], () => {
+        refreshFiles()
+    })
+
+    refreshFiles()
     refreshStorageStats()
 
     watch([uploadFileObj], () => {
@@ -112,7 +135,7 @@
                     <div class="text-xs text-gray-600 whitespace-nowrap">{{ formatBytes(storageStats.used, 1) }} digunakan dari {{ formatBytes(storageStats.limit, 1) }}</div>
                   </div>
             </div>
-            <div class="w-full my-4 mx-3 bg-white rounded-xl py-2 px-4 ml-0 shadow-2xl">
+            <div class="w-full my-4 mx-3 bg-white rounded-xl py-2 px-4 ml-0 shadow-2xl pb-0 mb-0">
                 <!-- Header -->
                  <div class="flex items-center w-full">
                     <!-- Left of header -->
@@ -123,6 +146,7 @@
                             :value="search"
                             @keyup="e => search = e.target.value"
                         />
+                        
                      </div>
                     <!-- Right of header -->
                     <div class="flex items-center w-fit ml-auto mr-0">
@@ -132,13 +156,21 @@
                         </div>
                     </div>
                  </div>
+
+                 <!-- If file is empty -->
+                <Empty 
+                    description="File Tidak Ada"
+                    class="mt-12 pb-10"
+                    v-if="files.length < 1"
+                />
+                <!-- Files data grid -->
+                 <FileDataGrid :files="files" v-if="files.length > 0" />
             </div>
         </div>
         <div class="flex items-center w-full py-4 px-8">
-            
         </div>  
         <!-- Right floating upload -->
-        <div class="fixed bg-white bottom-4 right-4 shadow-xl rounded-2xl overflow-hidden" style="width: 300px" v-if="showUploadProgress">
+        <div class="upload-float-progress fixed bg-white bottom-4 right-4 shadow-xl rounded-2xl overflow-hidden" style="width: 300px" v-if="showUploadProgress">
             <div class="flex items-center bg-blue-100 px-5 py-3">
                 <div class="text-sm">{{ uploadLoading ? 'Mengupload 1 File ...' : 'Upload Selesai' }}</div>
                 <div class="flex items-center gap-2 w-fit ml-auto mr-0" v-if="!uploadLoading">

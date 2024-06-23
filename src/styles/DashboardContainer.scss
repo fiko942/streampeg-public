@@ -18,4 +18,19 @@ $sidebarHeight: calc(100vh - 48px);
         max-height: $sidebarHeight;
         position: relative;
     }
+
+    .file-data-grid {
+        .file {
+            .name {
+                max-width: calc(100vh - 50px);
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+        }
+    }
+
+    .upload-float-progress {
+        z-index: 1000;
+    }
 }
