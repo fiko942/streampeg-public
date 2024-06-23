@@ -142,4 +142,19 @@ export default class Storage {
             mimeType: res.mimeType
         }
     }
+
+    public async download(alias: string): Promise<StoragePreview> {
+        const res: any = await this.database.files.findOne({
+            where: { alias }
+        })
+        if(!res) { throw new Error('404_FILE_NOT_FOUND') }
+        // Check the user id and user email
+        const targetFilePath = path.join(this.localDirectory, `${res.userId}_${res.userEmail}`, alias)
+        if(!fs.existsSync(targetFilePath)) { throw new Error('404_LOCAL_FILE_NOT_AVAILABLE') }
+        return {
+            buffer: fs.readFileSync(targetFilePath),
+            filename: res.originalName,
+            mimeType: res.mimeType
+        }
+    }
 }

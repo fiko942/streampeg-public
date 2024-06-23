@@ -58,6 +58,7 @@ export default class Server {
         app.get('/storage/stats', (req, res) => controller.storage.stats(req, res, this.storage))
         app.post('/storage/files/:folder', (req, res) => controller.storage.files(req, res, this.storage))
         app.get('/storage/preview/:alias', (req, res) => controller.storage.preview(req, res, this.storage))
+        app.get('/storage/download/:alias', (req, res) => controller.storage.download(req, res, this.storage))
     }
 
     public async start(): Promise<void> {

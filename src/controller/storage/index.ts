@@ -1,3 +1,4 @@
+import download from "./download";
 import files from "./files";
 import preview from "./preview";
 import stats from "./stats";
@@ -7,5 +8,6 @@ export default {
     uploadFile,
     stats,
     files,
-    preview
+    preview,
+    download
 }
