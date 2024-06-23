@@ -3,7 +3,8 @@ import { onMounted, onUnmounted, ref, defineEmits } from 'vue'
 import {
     Table,
     Tooltip,
-    Dropdown
+    Dropdown,
+    Modal
 } from "ant-design-vue"
 import FileIcon from 'file-icons-vue'
 import Icon from '@jamescoyle/vue-icon'
@@ -14,13 +15,15 @@ import {
     mdiDownload,
     mdiShareVariantOutline,
     mdiInformationOutline,
-    mdiTrashCan 
+    mdiTrashCan,
+    mdiRestore 
 } from '@mdi/js'
 import moment from 'moment-timezone'
 import config from '@/config'
 import Cookies from 'vue-cookies'
+import request from '@/utils/request'
 
-const emits = defineEmits(['onLoadMore', 'onShare', 'onFileInformation'])
+const emits = defineEmits(['onLoadMore', 'onShare', 'onFileInformation', 'removeFile'])
 
 const columns = [
     {
@@ -77,6 +80,25 @@ const download = alias => {
     const url = `${config.api.base}/storage/download/${alias}`
     window.location.href = url
 }
+
+const deletePermanently = r => {
+    
+    Modal.confirm({
+        title: "Konfirmasi",
+        content: `Anda yakin ingin menghapus file "${r.originalName}" secara permanen ?`,
+        okText: "Ya",
+        cancelText: "Batal",
+        onOk() {
+            emits('removeFile', r.alias)
+            request('/storage/remove', 'POST', { aliases: [r.alias] })
+            .then(() => {
+            })
+            .catch(err => {
+                console.error(err)
+            })
+        }
+    })
+}
 </script>
 
 <template>
@@ -103,11 +125,11 @@ const download = alias => {
             </template>
             <template v-else-if="column.key === 'action'">
                 <Dropdown>
-                    <button class="hover:bg-gray-200 rounded-xl">
-                        <Icon type="mdi" :path="mdiDotsVertical" />
+                    <button class="hover:bg-gray-200 rounded-xl text-gray-700">
+                        <Icon type="mdi" :path="mdiDotsVertical" :size="19" />
                     </button>
                     <template #overlay>
-                        <div class="flex flex-col bg-white px-3 py-2 shadow-2xl rounded-lg">
+                        <div class="flex flex-col bg-white px-3 py-2 shadow-2xl rounded-lg" v-if="folder === 'my_drive'">
                             <div class="item rounded-lg hover:bg-gray-300 px-3 py-1 cursor-pointer flex items-center gap-1"
                                 @click="() => openPreview(record.alias)"
                             >
@@ -126,9 +148,21 @@ const download = alias => {
                                 <Icon :path="mdiInformationOutline" type="mdi" :size="18" />
                                 <div class="text text-sm">Informasi File</div>
                             </div>
-                            <div class="item rounded-lg hover:bg-gray-300 px-3 py-1 cursor-pointer flex items-center gap-1">
+                            <div class="item rounded-lg hover:bg-gray-300 px-3 py-1 cursor-pointer flex items-center gap-1" @click="emits('changeFolder', record.alias, 'trash')">
                                 <Icon :path="mdiTrashCan" type="mdi" :size="18" />
                                 <div class="text text-sm">Pindahkan ke <b>Trash</b></div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col bg-white px-3 py-2 shadow-2xl rounded-lg" v-else-if="folder === 'trash'">
+                            <div class="item rounded-lg hover:bg-gray-300 px-3 py-1 cursor-pointer flex items-center gap-1"
+                                @click="() => emits('changeFolder', record.alias, 'my_drive')"
+                            >
+                                <Icon :path="mdiRestore" type="mdi" :size="18" />
+                                <div class="text text-sm">Kembalikan</div>
+                            </div>
+                            <div class="item rounded-lg bg-red-100 hover:bg-red-200 px-3 py-1 cursor-pointer flex items-center gap-1" @click="deletePermanently(record)">
+                                <Icon :path="mdiTrashCan" type="mdi" :size="18" />
+                                <div class="text text-sm">Hapus Permanen</div>
                             </div>
                         </div>
                     </template>
@@ -145,7 +179,8 @@ export default {
         files: {
             type: Array,
             required: true
-        }
+        },
+        folder: { type: String, required: true }
     }
 }
 </script>
