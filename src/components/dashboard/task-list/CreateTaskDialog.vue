@@ -1,5 +1,5 @@
 <script setup>
-    import { Modal, Input, Checkbox, DatePicker } from 'ant-design-vue'
+    import { Modal, Input, Checkbox, DatePicker, InputNumber } from 'ant-design-vue'
     import { ref, watch } from 'vue'
     import validator from 'validator'
     
@@ -60,9 +60,34 @@
                         :value="schedule"
                         @change="e => schedule = e"
                         :disabled="!scheduling"
+                        class="w-full"
                     />
                 </div>
                 <p v-if="errors.schedule" class="text-xs text-red-700">{{ errors.schedule }}</p>
+            </div>
+            <div class="flex flex-col">
+                <div class="w-fit flex text-sm font-bold mb-1 text-gray-600">File</div>
+                <div class="flex items-end gap-3">
+                    <Checkbox>Acak</Checkbox>
+                    <div>
+                        <div class="text-xs text-gray-400">Ulangi</div>
+                        <InputNumber
+                            :keyboard="true"
+                            :min="1"
+                            class="mt-1"
+                        />
+                    </div>
+                    <button class="bg-gray-300 rounded-lg px-3 py-1 hover:bg-gray-400">Pilih File</button>
+                </div>
+            </div>
+            <div class="flex flex-col">
+                <div class="w-fit flex text-sm font-bold mb-1 text-gray-600">Streamkey</div>
+                <div class="flex items-end gap-3">
+                    <Input
+                        class="flex items-center w-full"
+                        placeholder="Streamkey"
+                    />
+                </div>
             </div>
         </div>
     </Modal>
