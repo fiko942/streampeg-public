@@ -23,4 +23,11 @@ declare global {
         buffer: Buffer;
         mimeType: string;
     }
+    
+    interface StorageShareDetail {
+        filename: string;
+        alias: string;
+        aliasShare: string | null;
+        publicAccess: boolean;
+    }
 }

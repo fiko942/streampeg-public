@@ -59,6 +59,9 @@ export default class Server {
         app.post('/storage/files/:folder', (req, res) => controller.storage.files(req, res, this.storage))
         app.get('/storage/preview/:alias', (req, res) => controller.storage.preview(req, res, this.storage))
         app.get('/storage/download/:alias', (req, res) => controller.storage.download(req, res, this.storage))
+        app.post('/storage/shareDetail', (req, res) => controller.storage.shareDetail(req, res, this.storage))
+        app.post('/storage/changePublicAccess', (req, res) => controller.storage.changePublicAccess(req, res, this.storage))
+        app.get('/storage/dl', (req, res) => controller.storage.dl(req, res, this.storage))
     }
 
     public async start(): Promise<void> {

@@ -157,4 +157,44 @@ export default class Storage {
             mimeType: res.mimeType
         }
     }
+
+    public async shareDetail(alias: string, session: string): Promise<StorageShareDetail> {
+        const sessionDetail = await this.session.detail(session)
+        const res: any = await this.database.files.findOne({
+            where: { userId: sessionDetail.id, userEmail: sessionDetail.email, alias }
+        })
+
+        if(!res) { throw new Error('File not found') }
+        return {
+            filename: res.originalName,
+            alias: res.alias,
+            aliasShare: res.aliasShare,
+            publicAccess: res.publicAccess
+        }
+    }
+
+    public async changePublicAccess(alias: string, session: string, state: boolean): Promise<void> {
+        const sessionDetail = await this.session.detail(session)
+        const aliasShare = btoa(uuidv4())
+        await this.database.files.update({
+            publicAccess: state,
+            aliasShare: state ? aliasShare : null
+        }, {
+            where: { alias, userEmail: sessionDetail.email, userId: sessionDetail.id }
+        })
+    }
+
+    public async dl(publicAlias: string): Promise<StoragePreview> {
+        const res: any = await this.database.files.findOne({
+            where: { aliasShare: publicAlias }
+        })
+        if(!res) { throw new Error('404_FILE_NOT_FOUND') }
+        const filePath = path.join(this.localDirectory, `${res.userId}_${res.userEmail}`, res.alias)
+        if(!fs.existsSync(filePath)) { throw new Error('404_LOCAL_FILE_NOT_EXISTS') }
+        return {
+            filename: res.originalName,
+            buffer: fs.readFileSync(filePath),
+            mimeType: res.mimeType
+        }
+    }
 }
