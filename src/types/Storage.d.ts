@@ -17,4 +17,10 @@ declare global {
         publicAccess: boolean;
         created: number;
     }
+
+    interface StoragePreview {
+        filename: string;
+        buffer: Buffer;
+        mimeType: string;
+    }
 }

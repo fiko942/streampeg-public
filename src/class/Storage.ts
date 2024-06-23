@@ -129,4 +129,17 @@ export default class Storage {
         }
         return _
     }
+
+    public async preview(alias: string, session: string): Promise<StoragePreview> {
+        const sessionDetail = await this.session.detail(session)
+        const res: any = await this.database.files.findOne({ where: { alias: alias, userId: sessionDetail.id, userEmail: sessionDetail.email} })
+        if(!res) { throw new Error('404_FILE_NOT_FOUND') }
+        const targetFilePath = path.join(this.localDirectory, `${sessionDetail.id}_${sessionDetail.email}`, res.alias)
+        if(!fs.existsSync(targetFilePath)) { throw new Error('404_LOCAL_FILE_NOT_AVAILABLE') }
+        return {
+            buffer: fs.readFileSync(targetFilePath),
+            filename: res.originalName,
+            mimeType: res.mimeType
+        }
+    }
 }

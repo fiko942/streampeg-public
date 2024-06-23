@@ -57,6 +57,7 @@ export default class Server {
         app.post('/storage/uploadFile', upload.single('file'), (req, res) => controller.storage.uploadFile(req, res, this.storage))
         app.get('/storage/stats', (req, res) => controller.storage.stats(req, res, this.storage))
         app.post('/storage/files/:folder', (req, res) => controller.storage.files(req, res, this.storage))
+        app.get('/storage/preview/:alias', (req, res) => controller.storage.preview(req, res, this.storage))
     }
 
     public async start(): Promise<void> {
