@@ -197,4 +197,23 @@ export default class Storage {
             mimeType: res.mimeType
         }
     }
+
+    public async fileInformation(alias: string): Promise<StorageFileInformation> {
+        const res: any = await this.database.files.findOne({
+            where: { alias }
+        })
+        if(!res) { throw new Error('404_FILE_NOT_FOUND') }
+        return {
+            filename: {
+                original: res.originalName,
+            },
+            size: res.bytesSize,
+            uploaded: res.created,
+            mimeType: res.mimeType,
+            alias: alias,
+            aliasShare: res.aliasShare,
+            folder: res.folder,
+            publicAccess: res.publicAccess
+        }
+    }
 }

@@ -1,6 +1,7 @@
 import changePublicAccess from "./changePublicAccess";
 import dl from "./dl";
 import download from "./download";
+import fileInformation from "./fileInformation";
 import files from "./files";
 import preview from "./preview";
 import shareDetail from "./shareDetail";
@@ -15,5 +16,6 @@ export default {
     download,
     shareDetail,
     changePublicAccess,
-    dl
+    dl,
+    fileInformation
 }

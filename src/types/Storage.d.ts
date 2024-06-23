@@ -30,4 +30,17 @@ declare global {
         aliasShare: string | null;
         publicAccess: boolean;
     }
+    
+    interface StorageFileInformation {
+        filename: {
+            original: string;
+        };
+        size: number;
+        uploaded: number;
+        mimeType: string;
+        alias: string;
+        aliasShare: string | null;
+        folder: 'my_drive' | "trash";
+        publicAccess: boolean;
+    }
 }
