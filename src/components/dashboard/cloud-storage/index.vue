@@ -22,6 +22,7 @@
     import formatBytes from '@/utils/formatBytes'
     import { useDebounce } from '@vueuse/core'
     import FileDataGrid from './FileDataGrid.vue'
+    import ShareAliasDialog from './ShareAliasDialog.vue'
 
     const folders = [
         { name: "My Drive", key: "my_drive", icon: mdiTapeDrive },
@@ -40,6 +41,7 @@
     const storageStats = ref({ used: 0, limit: 0, usedPercentage: 100 })
     const searchDebounced = useDebounce(search, 500)
     const files = ref([])
+    const shareAliasSelect = ref(null)
 
     const refreshStorageStats = () => {
         const stats = request('/storage/stats', 'GET')
@@ -106,6 +108,17 @@
 
 <template>
     <DashboardContainer>
+        <ShareAliasDialog
+            :open="Boolean(shareAliasSelect)"
+            @on-close="() => shareAliasSelect = null"
+            :alias="shareAliasSelect"
+            @onPublicAccess="(alias, state) => {
+                const i = files.findIndex(x => x.alias === alias)
+                if(i>=0) {
+                    files[i].publicAccess = state
+                }
+            }"
+        />
         <!-- Input file upload -->
         <input type='file' ref="inputUploadFileRef" style="display: none" 
             @change="handlePickFile"
@@ -178,6 +191,7 @@
                         @onLoadMore="() => {
                             if(!loadFileLoading) { page+= 1 }
                         }"
+                        @onShare="alias => shareAliasSelect = alias"
                     />
             </div>
         </div>

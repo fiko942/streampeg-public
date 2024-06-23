@@ -20,7 +20,7 @@ import moment from 'moment-timezone'
 import config from '@/config'
 import Cookies from 'vue-cookies'
 
-const emits = defineEmits(['onLoadMore'])
+const emits = defineEmits(['onLoadMore', 'onShare'])
 
 const columns = [
     {
@@ -75,7 +75,7 @@ const openPreview = alias => {
 
 const download = alias => {
     const url = `${config.api.base}/storage/download/${alias}`
-    window.open(url, '_blank')
+    window.location.href = url
 }
 </script>
 
@@ -118,7 +118,7 @@ const download = alias => {
                                 <Icon :path="mdiDownload" type="mdi" :size="18" />
                                 <div class="text text-sm">Unduh</div>
                             </div>
-                            <div class="item rounded-lg hover:bg-gray-300 px-3 py-1 cursor-pointer flex items-center gap-1">
+                            <div class="item rounded-lg hover:bg-gray-300 px-3 py-1 cursor-pointer flex items-center gap-1" @click="emits('onShare', record.alias)">
                                 <Icon :path="mdiShareVariantOutline" type="mdi" :size="18" />
                                 <div class="text text-sm">Bagikan</div>
                             </div>

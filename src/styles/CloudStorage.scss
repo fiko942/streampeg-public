@@ -20,3 +20,14 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
+.share-alias-dialog {
+    .ant-modal-title {
+        white-space: nowrap;
+        max-width: calc(100% - 30px);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-weight: 500;
+        font-size: 19px;
+    }
+}
