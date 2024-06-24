@@ -43,6 +43,13 @@ const files = ref([])
 const shareAliasSelect = ref(null)
 const fileInformationAlias = ref(null)
 const strokeColor = ref('red')
+const uploadError = ref('Gagal Upload')
+
+watch(showUploadProgress, () => {
+    if(!showUploadProgress.value) {
+        uploadFileObj.value = null
+    }
+})
 
 watch(storageStats, () => {
     if(storageStats.value.usedPercentage >= 95) {
@@ -95,6 +102,7 @@ watch([uploadFileObj], () => {
     // Upload the file
     if (uploadLoading.value) { return }
     if (uploadFileObj.value) {
+        uploadError.value = null
         showUploadProgress.value = true
         uploadLoading.value = true
         const fd = new FormData()
@@ -107,6 +115,8 @@ watch([uploadFileObj], () => {
             refreshFiles(0)
         }).catch(err => {
             console.error(err)
+            uploadPercentage.value = 100
+            uploadError.value = err.message ? err.message : err
         }).finally(() => uploadLoading.value = false)
     }
 })
@@ -250,8 +260,9 @@ const handleEmptyTrash = () => {
                     <div class="name whitespace-nowrap upload-filename">{{ uploadFileObj.name }}</div>
                 </div>
                 <Progress :percent="uploadPercentage" :data-loading="uploadLoading" type='circle'
-                    class="upload-percentage-bar ml-auto mr-0" :format="''" />
+                    class="upload-percentage-bar ml-auto mr-0" :format="''" :status="uploadError ? 'exception' : undefined" />
             </div>
+            <div class="text-xs px-4 text-red-500 py-2" v-if="uploadError">{{ uploadError }}</div>
         </div>
         <!-- Left default folder -->
         <!-- End of left default folder -->
