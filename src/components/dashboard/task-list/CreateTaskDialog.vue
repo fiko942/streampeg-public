@@ -9,15 +9,30 @@
     const schedule = ref(null) // date object of schedule
     const files = ref([])
     const chooseFileOpen = ref(false)
+    const shuffleFile = ref(false)
+    const repeatFile = ref(1)
+    const streamKey = ref('')
 
     const errors = ref({
         name: 'Nama terlalu pendek',
-        schedule: null
+        schedule: null,
+        file: 'Pilih file terlebih dahulu',
+        streamKey: 'Wajib diisi'
+    })
+
+    watch(streamKey, () => {
+      errors.value.streamKey = streamKey.value.trim().length < 1 ? 'Wajib diisi' : null
+    })
+
+    watch([files.value, shuffleFile, repeatFile], () => {
+      if(repeatFile.value === null || repeatFile.value < 1) { errors.value.file = 'Ulangi tidak valid' }
+      else if(files.value.length < 1) { errors.value.file = 'Pilih file terlebih dahulu' }
+      else { errors.value.file = null }
     })
 
     watch([name, schedule, scheduling], () => {
         errors.value.name = validator.isEmpty(name.value.trim()) ? 'Nama terlalu pendek' : null
-        if(scheduling) {
+        if(scheduling.value) {
             if(schedule.value === null) {
                 errors.value.schedule = 'Silahkan atur waktu'
             } else {
@@ -37,9 +52,11 @@
         cancelText="Batal"
         okText="Buat"
         :onCancel="() => this.$emit('closed')"
+         :okButtonProps="{ disabled: Object.values(errors).findIndex(x => typeof x === 'string') >= 0 }"
     >
       <FileChooser :open="chooseFileOpen" :files="files"
         @close="chooseFileOpen = false"
+        @selectChange="_files => files = _files"
       />
         <div class="flex flex-col gap-4 py-4">
             <div class="flex flex-col">
@@ -72,17 +89,20 @@
             <div class="flex flex-col">
                 <div class="w-fit flex text-sm font-bold mb-1 text-gray-600">File</div>
                 <div class="flex items-end gap-3">
-                    <Checkbox>Acak</Checkbox>
+                    <Checkbox :checked="shuffleFile" @change="e => shuffleFile = e.target.checked">Acak</Checkbox>
                     <div>
                         <div class="text-xs text-gray-400">Ulangi</div>
                         <InputNumber
                             :keyboard="true"
                             :min="1"
                             class="mt-1"
+                            :value="repeatFile"
+                            @change="e => repeatFile = e"
                         />
                     </div>
-                    <button class="bg-gray-300 rounded-lg px-3 py-1 hover:bg-gray-400" @click="chooseFileOpen = true">Pilih File</button>
+                    <button class="bg-gray-300 rounded-lg px-3 py-1 hover:bg-gray-400" @click="chooseFileOpen = true">Pilih File ({{ files.length }})</button>
                 </div>
+                <p v-if="errors.file" class="text-xs text-red-700">{{ errors.file }}</p>
             </div>
             <div class="flex flex-col">
                 <div class="w-fit flex text-sm font-bold mb-1 text-gray-600">Streamkey</div>
@@ -90,8 +110,11 @@
                     <Input
                         class="flex items-center w-full"
                         placeholder="Streamkey"
+                        :value="streamKey"
+                        @change="e => streamKey = e.target.value"
                     />
                 </div>
+                <p v-if="errors.streamKey" class="text-xs text-red-700">{{ errors.streamKey }}</p>
             </div>
         </div>
     </Modal>
