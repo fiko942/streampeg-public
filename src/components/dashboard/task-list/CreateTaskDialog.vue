@@ -2,12 +2,13 @@
     import { Modal, Input, Checkbox, DatePicker, InputNumber } from 'ant-design-vue'
     import { ref, watch } from 'vue'
     import validator from 'validator'
+    import FileChooser from './FileChooser.vue'
     
     const name = ref('')
     const scheduling = ref(false)
     const schedule = ref(null) // date object of schedule
     const files = ref([])
-    const availableFiles = ref([])
+    const chooseFileOpen = ref(false)
 
     const errors = ref({
         name: 'Nama terlalu pendek',
@@ -37,6 +38,9 @@
         okText="Buat"
         :onCancel="() => this.$emit('closed')"
     >
+      <FileChooser :open="chooseFileOpen" :files="files"
+        @close="chooseFileOpen = false"
+      />
         <div class="flex flex-col gap-4 py-4">
             <div class="flex flex-col">
                 <div class="w-fit flex text-sm font-bold mb-1 text-gray-600">Nama Tugas</div>
@@ -77,7 +81,7 @@
                             class="mt-1"
                         />
                     </div>
-                    <button class="bg-gray-300 rounded-lg px-3 py-1 hover:bg-gray-400">Pilih File</button>
+                    <button class="bg-gray-300 rounded-lg px-3 py-1 hover:bg-gray-400" @click="chooseFileOpen = true">Pilih File</button>
                 </div>
             </div>
             <div class="flex flex-col">
