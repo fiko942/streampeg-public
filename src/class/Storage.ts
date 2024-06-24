@@ -27,6 +27,8 @@ export default class Storage {
 
     public async uploadFile(file: Express.Multer.File, sessionHash: string): Promise<void> {
         const sessionDetail = await this.session.detail(sessionHash)
+        const stats = await this.stats(sessionHash)
+        if((stats.used + file.size) > stats.limit) { throw new Error('Gagal mengupload file, penyimpanan Anda tidak cukup') }
         const alias = uuidv4()
         // Prepare the directory
         const targetDir = path.join(this.localDirectory, `${sessionDetail.id}_${sessionDetail.email}`)
