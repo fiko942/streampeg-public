@@ -10,6 +10,7 @@ import remove from "./remove";
 import shareDetail from "./shareDetail";
 import stats from "./stats";
 import uploadFile from "./uploadFIle";
+import typedFiles from "./typedFiles";
 
 export default {
     uploadFile,
@@ -23,5 +24,6 @@ export default {
     fileInformation,
     changeFolder,
     remove,
-    emptyTrash
+    emptyTrash,
+    typedFiles
 }

@@ -246,4 +246,34 @@ export default class Storage {
         })
         await this.remove(res.map((x: any) => x.alias))
     }
+
+    public async typedFiles(session: string, mimeTypes: string[]): Promise<StorageFile[]> {
+        let _: StorageFile[] = []
+        const sessionDetail = await this.session.detail(session)
+        const files: any = await this.database.files.findAll({
+            where: {
+                mimeType: {
+                    [Op.in]: mimeTypes
+                },
+                userId: sessionDetail.id,
+                userEmail: sessionDetail.email
+            },
+            order: [
+                ['id', 'DESC']
+            ]
+        })
+        for(const file of files) {
+            _.push({
+                alias: file.alias,
+                originalName: file.originalName,
+                size: file.bytesSize,
+                mimeType: file.mimeType,
+                folder: file.folder,
+                aliasShare: file.aliasShare,
+                publicAccess: file.publicAccess,
+                created: file.created
+            })
+        }
+        return _
+    }
 }
