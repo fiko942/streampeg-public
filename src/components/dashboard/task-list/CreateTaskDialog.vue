@@ -1,5 +1,5 @@
 <script setup>
-    import { Modal, Input, Checkbox, DatePicker, InputNumber, message } from 'ant-design-vue'
+    import { Modal, Input, Checkbox, DatePicker, InputNumber, message, Alert } from 'ant-design-vue'
     import { ref, watch, defineEmits } from 'vue'
     import validator from 'validator'
     import FileChooser from './FileChooser.vue'
@@ -81,6 +81,7 @@
         @selectChange="_files => files = _files"
       />
         <div class="flex flex-col gap-4 py-4">
+          <Alert message="Tugas hanya dapat dihapus pada saat berhenti, jika sedang berjalan / scheduling hal tersebut tidak dapat dilakukan." type="info"></Alert>
             <div class="flex flex-col">
                 <div class="w-fit flex text-sm font-bold mb-1 text-gray-600">Nama Tugas</div>
                 <Input 

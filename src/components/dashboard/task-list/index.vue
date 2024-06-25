@@ -11,7 +11,8 @@
       mdiInformationOutline,
       mdiServerNetworkOutline,
       mdiPlus,
-      mdiRestart
+      mdiRestart,
+      mdiTrashCan
     } from '@mdi/js'
     import {
       Divider,
@@ -74,6 +75,16 @@
 
     const restartLive = alias => {
       request('/task/restart', 'POST', { alias }).then(() => {}).catch(err => console.error(err.message ? err.message : err))
+    }
+
+    const removeLive = (alias) => {
+      if(window.confirm('Anda yakin ingin menghapus tugas ini?')) {
+        request('/task/remove', 'POST', { alias }).then(() => {
+          tasks.value = tasks.value.filter(x => x.alias !== alias)
+        }).catch(err => {
+          message.error(err.message ? err.message : err)
+        })
+      }
     }
 </script>
 
@@ -156,6 +167,11 @@
             </ul>
             <Divider class="mt-1.5 mb-1.5" />
             <div class="actions w-fit ml-auto mr-0 gap-2 flex items-center" v-if="task.statusKey !== 'restarting'">
+              <button v-if="task.statusKey === 'stopped'">
+                <Tooltip title="Hapus" :arrow="false">
+                  <Icon type="mdi" :path="mdiTrashCan" class="text-gray-600" @click="removeLive(task.alias)" />
+                </Tooltip>
+              </button>
               <button v-if="task.statusKey === 'stopped'">
                 <Tooltip title="Resart" :arrow="false">
                   <Icon type="mdi" :path="mdiRestart" class="text-gray-600" @click="restartLive(task.alias)" />
