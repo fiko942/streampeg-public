@@ -64,6 +64,12 @@ const router = createRouter({
       path: '/app/cloud-storage',
       meta: { title: "Penyimpanan Cloud" },
       component: () => import('../components/dashboard/cloud-storage/index.vue')
+    },
+    {
+      name: "Saldo",
+      path: '/app/balance',
+      meta: { title: "Saldo" },
+      component: () => import('../components/dashboard/balance/index.vue'),
     }
   ]
 })

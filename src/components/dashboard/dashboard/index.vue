@@ -1,7 +1,7 @@
 <script setup>
 import Container from '@/components/dashboard/container/index.vue'
 import request from '@/utils/request.js'
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, onUnmounted } from 'vue'
 import formatRupiah from '@/utils/formatRupiah.js'
 import config from '@/config'
 import Icon from '@jamescoyle/vue-icon'
@@ -11,14 +11,23 @@ import {
 } from '@mdi/js'
 
 const userDetail = ref(null)
+const refreshInterval = ref(null)
 
-onMounted(() => {
+const refresh = () => {
   request('/session/userDashboardData', 'GET')
       .then(data => {
         userDetail.value = data
       })
       .catch(err => console.error(err.message))
+}
+
+onMounted(() => {
+  refresh()
+
+  refreshInterval.value = setInterval(refresh, 15000)
 })
+
+onUnmounted(() => clearInterval(refreshInterval.value))
 </script>
 
 <template>

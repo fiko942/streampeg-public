@@ -4,7 +4,8 @@
     import {
         mdiViewDashboard ,
         mdiServerNetwork,
-        mdiClouds
+        mdiClouds,
+        mdiCash
     } from '@mdi/js'
     import {
         Menu,
@@ -52,6 +53,12 @@
                     <Icon type="mdi" :path="mdiClouds" />
                 </template>
                 Penyimpanan Cloud
+            </MenuItem>
+            <MenuItem key="/app/balance">
+              <template #icon>
+                <Icon type="mdi" :path="mdiCash " />
+              </template>
+              Balance
             </MenuItem>
         </Menu>
     </div>
