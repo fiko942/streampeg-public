@@ -17,7 +17,7 @@ const encryption = new Encryption()
 const user = new User({ database, email })
 const session = new Session({ database })
 const storage = new Storage({ database, session, user })
-const balance = new Balance({ database })
+const balance = new Balance({ database, session })
 const task = new Task({ database, session, storage, balance })
 const auth = new Auth({ database, user, encryption, session, email, storage })
 

@@ -1,12 +1,17 @@
 import Database from './Database'
 import moment from 'moment-timezone'
+import Session from './Session'
+import { Op } from 'sequelize'
 
 export default class Balance {
     private database: Database
+    private session: Session
 
-    constructor({ database }: {
-        database: Database
+    constructor({ database, session }: {
+        database: Database,
+        session: Session
     }) {
+        this.session = session
         this.database = database
     }
 
@@ -49,5 +54,39 @@ export default class Balance {
             type
         })
         await this.update(id, afterUpdated)
+    }
+
+    public async transactionHistory(session: string, page: number, type: "expense" | "income" | "all"): Promise<TransactionHistory[]> {
+        let _: TransactionHistory[] = []
+        const limit = 30
+        const sessionDetail = await this.session.detail(session)
+        let where: any = {
+            userEmail: sessionDetail.email,
+            userId: sessionDetail.id,
+        }
+        if(type === 'expense') {
+            where['change'] = { [Op.lt]: 0 }
+        } else if(type === 'income') {
+            where['change'] = { [Op.gt]: 0 }
+        }
+        const res: any = await this.database.balanceHistory.findAll({
+            where,
+            limit,
+            offset: page * limit,
+            order: [
+                ['at', 'DESC']
+            ]
+        })
+        for(const item of res) {
+            _.push({
+                amount: item.change,
+                balanceAfterUpdated: item.afterUpdated,
+                title: item.title,
+                description: item.description,
+                at: item.at,
+                type: item.type
+            })
+        }
+        return _
     }
 }
