@@ -1,4 +1,4 @@
-import express, { Application } from 'express'
+import express, { Application, Request, Response } from 'express'
 import controller from '../controller'
 import Encryption from './Encryption'
 import User from './User'
@@ -13,6 +13,8 @@ import Task from './Task'
 import { createServer } from 'http'
 import { Server as SocketServer } from 'socket.io'
 import Balance from './Balance'
+import path from 'path'
+import fs from 'fs'
 
 const storage = multer.memoryStorage()
 const upload = multer({
@@ -30,6 +32,8 @@ export default class Server {
     private storage: Storage
     private task: Task
     private balance: Balance
+    private frontendRootPath: string;
+    private frontendIndex: string
     
     constructor(port: number, {
         auth, session, encryption, user, database, storage, task, balance
@@ -53,6 +57,17 @@ export default class Server {
         this.database = database
         this.storage = storage
         this.task = task
+        this.frontendRootPath = path.join(__dirname, '../frontend_bundled')
+        this.frontendIndex = path.join(this.frontendRootPath, 'index.html')
+    }
+
+    private renderFrontend(req: Request, res: Response): void {
+        const target = path.join(this.frontendRootPath, req.path)
+        if(fs.existsSync(target) && fs.statSync(target).isFile()) {
+            res.sendFile(target)
+        } else {
+            res.sendFile(this.frontendIndex)
+        }
     }
     
     private prepareRoute(app: Application): void {
@@ -83,6 +98,8 @@ export default class Server {
         app.post('/task/remove', (req, res) => controller.task.remove(req, res, this.task))
         app.get('/session/userDashboardData', (req, res) => controller.session.userDashboardData(req, res, this.session))
         app.post('/balance/transactionHistory', (req, res) => controller.balance.transactionHistory(req, res, this.balance))
+
+        app.get('*', (req, res) => this.renderFrontend(req, res))
     }
 
     public async start(): Promise<void> {
