@@ -1,10 +1,11 @@
 <script setup>
   import Container from '@/components/dashboard/container/index.vue'
-  import { ref } from 'vue'
+  import {onMounted, ref, watch} from 'vue'
   import {
     Tabs,
     TabPane,
-    Empty
+    Empty,
+    Button
   } from 'ant-design-vue'
   import formatRupiah from '@/utils/formatRupiah.js'
   import Icon from '@jamescoyle/vue-icon'
@@ -12,6 +13,8 @@
     mdiCashPlus,
     mdiCashMinus
   } from '@mdi/js'
+  import request from '@/utils/request.js'
+  import moment from 'moment-timezone'
 
   const filters = ref([
     {
@@ -19,11 +22,11 @@
       key: "all"
     },
     {
-      name: "Uang Keluar",
+      name: "Saldo Keluar",
       key: "expense"
     },
     {
-      name: "Uang Masuk",
+      name: "Saldo Masuk",
       key: "income"
     }
   ])
@@ -31,16 +34,43 @@
   const page = ref(0)
   const income = ref(0)
   const expense = ref(0)
-
   const data = ref([])
+  const loading = ref(false)
+  const depositOpen = ref(false)
+  const hasMore = ref(true)
+
+  const getData = () => {
+    loading.value = true
+    request('/balance/transactionHistory', 'POST', {
+      page: page.value,
+      type: activeFilter.value
+    })
+        .then(items => {
+          data.value = [...items, ...data.value]
+          hasMore.value = items.length > 0
+        })
+        .catch(err => console.error(err.message || err))
+        .finally(() => loading.value = false)
+  }
+
+  watch(activeFilter, () => {
+    data.value = []
+    page.value = 0
+    getData()
+  })
+
+  onMounted(getData)
+
+  const loadMore = () => {
+    page.value++
+    getData()
+  }
 </script>
 
 <template>
   <Container>
     <div class="flex items-center">
-      <div></div>
-
-      <Tabs class="w-fit mx-auto flex mt-2">
+      <Tabs class="w-fit mx-auto flex mt-2" :activeKey="activeFilter" @change="e => activeFilter = e" :disabled="loading">
         <TabPane v-for="filter in filters" :key="filter.key" :id="filter.key" :tab="filter.name"></TabPane>
       </Tabs>
 
@@ -58,8 +88,16 @@
     <div v-if="data.length < 1" class="flex items-center w-fit mt-32 mx-auto">
       <Empty description="Tidak ada transaksi" />
     </div>
-    <div v-else-if="data.length > 0">
-
+    <div v-else-if="data.length > 0" class="flex flex-col gap-1 mx-auto w-fit mt-4">
+      <div class="bg-white rounded-lg shadow-3xl px-2 py-1" v-for="item in data" style="width: 300px; max-width: 100%">
+        <div class="font-bold text-sm text-gray-600">{{ item.title }}</div>
+        <p class="text-xs text-gray-500">{{ item.description }}</p>
+        <div class="flex items-center w-full mt-3">
+          <div class="text-xs text-gray-400">{{ moment(item.at * 1000).tz('Asia/Jakarta').format('MMMM, D YYYY HH:mm') }}</div>
+          <div :class="`flex w-fit ml-auto mr-0 text-xs ${item.amount < 1 ? 'text-red-500' : 'text-green-500'}`">{{ formatRupiah(item.amount) }}</div>
+        </div>
+      </div>
     </div>
+    <Button class="flex mx-auto w-fit mt-4" :disabled="loading" v-if="hasMore" :loading="loading" @click="loadMore()">Muat lainnya</Button>
   </Container>
 </template>
