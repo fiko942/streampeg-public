@@ -1,8 +1,9 @@
 <script setup>
-    import { Modal, Input, Checkbox, DatePicker, InputNumber } from 'ant-design-vue'
-    import { ref, watch } from 'vue'
+    import { Modal, Input, Checkbox, DatePicker, InputNumber, message } from 'ant-design-vue'
+    import { ref, watch, defineEmits } from 'vue'
     import validator from 'validator'
     import FileChooser from './FileChooser.vue'
+    import request from '@/utils/request.js'
     
     const name = ref('')
     const scheduling = ref(false)
@@ -12,6 +13,8 @@
     const shuffleFile = ref(false)
     const repeatFile = ref(1)
     const streamKey = ref('')
+    const loading = ref(false)
+    const emits = defineEmits(['closed'])
 
     const errors = ref({
         name: 'Nama terlalu pendek',
@@ -42,17 +45,36 @@
             errors.value.schedule = null
         }
     })
+
+    const createTask = () => {
+      loading.value = true
+      request('/task/create', 'POST', {
+        name: name.value.trim(),
+        schedule: scheduling.value ? schedule.value.unix() : null,
+        shuffleFile: shuffleFile.value,
+        repeatFile: repeatFile.value,
+        aliases: files.value,
+        streamKey: streamKey.value,
+      }).then(() => {
+        emits('closed')
+      }).catch(err => {
+        message.error(err.message ? err.message : err)
+      }).finally(() => {
+        loading.value = false
+      })
+    }
 </script>
 
 <template>
     <Modal :open="open"
-        title="Buat Tugas"
-        centered
-        :width='500'
-        cancelText="Batal"
-        okText="Buat"
-        :onCancel="() => this.$emit('closed')"
-         :okButtonProps="{ disabled: Object.values(errors).findIndex(x => typeof x === 'string') >= 0 }"
+      title="Buat Tugas"
+      centered
+      :width='500'
+      cancelText="Batal"
+      okText="Buat"
+      :onCancel="() => this.$emit('closed')"
+       :okButtonProps="{ disabled: Object.values(errors).findIndex(x => typeof x === 'string') >= 0 || loading }"
+       @ok="createTask()"
     >
       <FileChooser :open="chooseFileOpen" :files="files"
         @close="chooseFileOpen = false"

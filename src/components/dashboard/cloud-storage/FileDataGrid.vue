@@ -4,7 +4,8 @@ import {
     Table,
     Tooltip,
     Dropdown,
-    Modal
+    Modal,
+    message
 } from "ant-design-vue"
 import FileIcon from 'file-icons-vue'
 import Icon from '@jamescoyle/vue-icon'
@@ -23,7 +24,7 @@ import config from '@/config'
 import Cookies from 'vue-cookies'
 import request from '@/utils/request'
 
-const emits = defineEmits(['onLoadMore', 'onShare', 'onFileInformation', 'removeFile'])
+const emits = defineEmits(['onLoadMore', 'onShare', 'onFileInformation', 'removeFile', 'refresh'])
 
 const columns = [
     {
@@ -90,13 +91,14 @@ const deletePermanently = r => {
         cancelText: "Batal",
         onOk() {
             setTimeout(() => {
-                emits('removeFile', r.alias)
-            }, 1500)
+              emits('refresh', r.alias)
+            }, 2000)
             request('/storage/remove', 'POST', { aliases: [r.alias] })
             .then(() => {
+
             })
             .catch(err => {
-                console.error(err)
+              message.error(err.message ? err.message : err)
             })
         }
     })

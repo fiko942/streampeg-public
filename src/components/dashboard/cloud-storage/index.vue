@@ -68,6 +68,11 @@ const refreshStorageStats = () => {
         }).catch(err => console.error(err.message || err))
 }
 
+const refreshAll = () => {
+  files.value = []
+  page.value = 0
+}
+
 const refreshFiles = (_page) => {
     loadFileLoading.value = true
     request('/storage/files/' + activeFolder.value, 'POST', {
@@ -238,6 +243,7 @@ const handleEmptyTrash = () => {
                     @changeFolder="(alias, folder) => changeFolder(alias, folder)"
                     :folder="activeFolder"
                     @removeFile="alias => removeFileFromList(alias)"
+                      @refresh="refreshAll()"
                     />
             </div>
         </div>

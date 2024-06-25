@@ -3,14 +3,16 @@ import 'ant-design-vue/dist/reset.css';
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import { Divider } from 'ant-design-vue'
+import config from '@/config'
+import socketio from 'socket.io-client'
 
 
 import App from './App.vue'
 import router from './router'
 import VueCookies from 'vue-cookies'
+import VueSocketIO from 'vue-socket.io'
 
 const app = createApp(App)
-
 app.use(createPinia())
 app.use(router)
 app.use(Divider)
