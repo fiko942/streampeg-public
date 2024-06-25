@@ -7,23 +7,70 @@ import { spawn, exec } from 'child_process'
 import Storage from './Storage'
 import { Op } from 'sequelize'
 import * as os from 'os'
+import Balance from './Balance'
 
 export default class Task {
     private database: Database
     private session: Session
     private connections: TaskConnection[]
     private storage: Storage
+    private pricePerMinute: number
+    private balance: Balance
 
-    constructor({ database, session, storage }: {
+    constructor({ database, session, storage, balance }: {
         database: Database,
         session: Session,
-        storage: Storage
+        storage: Storage,
+        balance: Balance
     }) {
         this.database = database
+        this.balance = balance
         this.storage = storage
+        this.pricePerMinute = 1.736111111111111
         this.session = session
         this.connections = []
         this.restartAllLiveTasks()
+        this.decreaseBalanceRuntime()
+    }
+
+    private async decreaseBalanceRuntime(): Promise<void> {
+        while(true) {
+            try {
+                // Get all running tasks
+                const tasks: any = await this.database.task.findAll({
+                    where: { pid: { [Op.not]: null }, statusKey: 'running' },
+                    attributes: ['userId', 'userEmail', 'alias']
+                })
+
+                let items: DecreaseBalanceItem[] = []
+                for(const task of tasks) {
+                    const i = items.findIndex(x => x.user.email === task.userEmail && x.user.id === task.userId)
+                    if(i < 0) {
+                        items.push({
+                            user: { id: task.userId, email: task.userEmail },
+                            count: 1,
+                            taskAliases: [task.alias]
+                        })
+                    } else {
+                        items[i].count++
+                        items[i].taskAliases.push(task.alias)
+                    }
+                }
+
+                for(const item of items) {
+                    const decreaseAmount = this.pricePerMinute * item.count
+                    await this.balance.put({
+                        email: item.user.email,
+                        id: item.user.id,
+                        amount: decreaseAmount - decreaseAmount - decreaseAmount,
+                        title: `${item.count} tugas berjalan`,
+                        description: item.taskAliases.join(', '),
+                        type: 'task_usage'
+                    })
+                }
+            } catch(err) { console.error(err) }
+            await new Promise(r => setTimeout(r, 60000)) // 1 minute
+        }
     }
 
     private async restartAllLiveTasks(): Promise<void> {

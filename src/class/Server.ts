@@ -12,6 +12,7 @@ import multer, {Multer} from 'multer'
 import Task from './Task'
 import { createServer } from 'http'
 import { Server as SocketServer } from 'socket.io'
+import Balance from './Balance'
 
 const storage = multer.memoryStorage()
 const upload = multer({
@@ -28,9 +29,10 @@ export default class Server {
     private database: Database
     private storage: Storage
     private task: Task
+    private balance: Balance
     
     constructor(port: number, {
-        auth, session, encryption, user, database, storage, task
+        auth, session, encryption, user, database, storage, task, balance
     }: { 
         auth: Auth,
         session: Session,
@@ -38,10 +40,12 @@ export default class Server {
         task: Task,
         user: User,
         database: Database,
-        storage: Storage
+        storage: Storage,
+        balance: Balance
      }) {
         this.port = port
         this.app = null
+        this.balance = balance
         this.auth = auth
         this.session = session
         this.encryption = encryption

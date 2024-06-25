@@ -9,6 +9,7 @@ import Auth from "./class/Auth"
 import Email from "./class/Email"
 import Storage from "./class/Storage"
 import Task from './class/Task'
+import Balance from './class/Balance'
 
 const database = new Database()
 const email = new Email()
@@ -16,7 +17,8 @@ const encryption = new Encryption()
 const user = new User({ database, email })
 const session = new Session({ database })
 const storage = new Storage({ database, session, user })
-const task = new Task({ database, session, storage })
+const balance = new Balance({ database })
+const task = new Task({ database, session, storage, balance })
 const auth = new Auth({ database, user, encryption, session, email, storage })
 
 // @ts-ignore
@@ -27,6 +29,7 @@ const server = new Server(process.env.SERVER_PORT, {
     encryption,
     user,
     storage,
-    task
+    task,
+    balance
 })
 server.start()

@@ -8,6 +8,7 @@ export default class Database {
     public files: ModelCtor<Model<any, any>>
     public userLimitStorage: ModelCtor<Model<any, any>>
     public task: ModelCtor<Model<any, any>>
+    public balanceHistory: ModelCtor<Model<any, any>>
     private sequelize: Sequelize
 
     constructor() {  
@@ -78,7 +79,7 @@ export default class Database {
             alias: DataTypes.STRING,
             ip: DataTypes.STRING,
             balance: {
-                type: DataTypes.BIGINT,
+                type: DataTypes.FLOAT,
                 defaultValue: 0
             }
         })
@@ -153,6 +154,22 @@ export default class Database {
             currentLiveIndex: DataTypes.INTEGER
         })
 
+        this.balanceHistory = this.sequelize.define('balanceHistory', {
+            id: {
+                type: DataTypes.INTEGER,
+                primaryKey: true,
+                autoIncrement: true
+            },
+            change: DataTypes.FLOAT,
+            afterUpdated: DataTypes.FLOAT,
+            userId: DataTypes.INTEGER,
+            userEmail: DataTypes.STRING,
+            title: DataTypes.STRING,
+            description: DataTypes.TEXT('long'),
+            at: DataTypes.BIGINT,
+            type: DataTypes.STRING
+        })
+
         this.init()
     }
 
@@ -164,7 +181,8 @@ export default class Database {
             this.emailResetPasswordToken,
             this.files,
             this.userLimitStorage,
-            this.task
+            this.task,
+            this.balanceHistory
         ]
         this.sequelize.sync().then(() => {
             tables.map((table) => {
