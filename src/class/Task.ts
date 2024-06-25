@@ -283,6 +283,15 @@ export default class Task {
 
             while(true) {
                 const detail = await this.detail(alias)
+                const balance = await this.balance.get(detail.user.id)
+                if(balance < 0) {
+                    await this.stop(alias)
+                    await this.database.task.update({
+                        statusMessage: "Saldo anda tidak cukup untuk menjalankan tugas live"
+                    }, { where: { alias } })
+                    await this.sendUpdatedTask(alias)
+                    return
+                }
                 if(detail.statusKey === 'stopped') { return; }
                 const fileAlias = fileAliases[detail.currentLiveIndex]
                 if(typeof fileAlias === 'string') {
