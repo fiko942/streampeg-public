@@ -76,6 +76,7 @@ export default class Server {
         app.post('/task/stop', (req, res) => controller.task.stop(req, res, this.task))
         app.post('/task/start', (req, res) => controller.task.start(req, res, this.task))
         app.post('/task/restart', (req, res) => controller.task.restart(req, res, this.task))
+        app.post('/task/remove', (req, res) => controller.task.remove(req, res, this.task))
     }
 
     public async start(): Promise<void> {

@@ -353,4 +353,14 @@ export default class Task {
         await new Promise(r => setTimeout(r, 6000))
         await this.spawnTask(alias)
     }
+
+    public async remove(alias: string, session: string): Promise<void> {
+        const task = await this.detail(alias)
+        const sess = await this.session.detail(session)
+
+        if(task.user.id !== sess.id || task.user.email !== sess.email) { throw new Error('Akses ditolak') }
+        await this.database.task.destroy({
+            where: { alias }
+        })
+    }
 }
