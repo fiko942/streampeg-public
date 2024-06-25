@@ -81,6 +81,7 @@ export default class Server {
         app.post('/task/start', (req, res) => controller.task.start(req, res, this.task))
         app.post('/task/restart', (req, res) => controller.task.restart(req, res, this.task))
         app.post('/task/remove', (req, res) => controller.task.remove(req, res, this.task))
+        app.get('/session/userDashboardData', (req, res) => controller.session.userDashboardData(req, res, this.session))
     }
 
     public async start(): Promise<void> {
