@@ -6,10 +6,12 @@ import Database from './Database'
 import Session from './Session'
 import Auth from './Auth'
 import cors from 'cors'
-import BodyParser from 'body-parser'
 import bodyParser from 'body-parser'
 import Storage from './Storage'
 import multer, {Multer} from 'multer'
+import Task from './Task'
+import { createServer } from 'http'
+import { Server as SocketServer } from 'socket.io'
 
 const storage = multer.memoryStorage()
 const upload = multer({
@@ -25,13 +27,15 @@ export default class Server {
     private user: User
     private database: Database
     private storage: Storage
+    private task: Task
     
     constructor(port: number, {
-        auth, session, encryption, user, database, storage
+        auth, session, encryption, user, database, storage, task
     }: { 
         auth: Auth,
         session: Session,
         encryption: Encryption,
+        task: Task,
         user: User,
         database: Database,
         storage: Storage
@@ -44,6 +48,7 @@ export default class Server {
         this.user = user
         this.database = database
         this.storage = storage
+        this.task = task
     }
     
     private prepareRoute(app: Application): void {
@@ -67,14 +72,36 @@ export default class Server {
         app.post('/storage/remove', (req, res) => controller.storage.remove(req, res, this.storage))
         app.post('/storage/emptyTrash', (req, res) => controller.storage.emptyTrash(req, res, this.storage))
         app.post('/storage/typedFiles', (req, res) => controller.storage.typedFiles(req, res, this.storage))
+        app.post('/task/create', (req, res) => controller.task.create(req, res, this.task))
+        app.post('/task/stop', (req, res) => controller.task.stop(req, res, this.task))
+        app.post('/task/start', (req, res) => controller.task.start(req, res, this.task))
+        app.post('/task/restart', (req, res) => controller.task.restart(req, res, this.task))
     }
 
     public async start(): Promise<void> {
         if(this.app) { throw new Error('Application is already started!') }
         this.app = express()
         this.app.use(cors())
-        this.app.use(bodyParser({limit: '3000mb', extended: true})) // post max size 3gb
-        if(this.app) { this.app.listen(this.port, () => console.log(`Application is listening on port: ${this.port} 🎉🎉`)) }
+        this.app.use(bodyParser({limit: '4000mb', extended: true})) // post max size 4gb
+
+        const httpServer = createServer(this.app)
+        const io = new SocketServer(httpServer, {
+            cors: { origin: '*', methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'] },
+        })
+        io.attach(httpServer)
+
+        io.on('connect', async (socket) => {
+            const session = socket.handshake.auth.session
+            try {
+                await this.task.addConnection(session, socket)
+            } catch(err) {}
+
+            socket.once('disconnect', () => {
+                this.task.removeConnection(socket)
+            })
+        })
+
+        httpServer.listen(this.port, () => { console.log(`Listening on port: ${this.port} 🎉🎉`) })
         this.prepareRoute(this.app)
     }
 }

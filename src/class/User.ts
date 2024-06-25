@@ -75,7 +75,8 @@ Link Verifikasi: ${verificationLink}`
             timezone: res.timezone,
             password: res.password,
             alias: res.alias,
-            ip: res.ip
+            ip: res.ip,
+            balance: res.balance
         }
     }
 }

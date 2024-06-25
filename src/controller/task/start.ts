@@ -1,0 +1,19 @@
+import { Request, Response } from 'express'
+import Task from '../../class/Task'
+
+export default async function start(req: Request, res: Response, task: Task) {
+    try {
+        const {alias} = req.body
+        await task.start(alias)
+        res.json({
+            error: false,
+            msg: null,
+            data: []
+        })
+    } catch(err: any) {
+        res.json({
+            error: true,
+            msg: err.message
+        })
+    }
+}

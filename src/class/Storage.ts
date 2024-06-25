@@ -25,6 +25,16 @@ export default class Storage {
         if(!fs.existsSync(this.localDirectory)) { fs.mkdirSync(this.localDirectory) }
     }
 
+    public async absPath(alias: string): Promise<string> {
+        const res: any = await this.database.files.findOne({ where: { alias: alias } })
+        if(!res) { throw new Error('File was not found with alias: ' + alias) }
+        return path.join(
+            this.localDirectory,
+            `${res.userId}_${res.userEmail}`,
+            alias
+        )
+    }
+
     public async uploadFile(file: Express.Multer.File, sessionHash: string): Promise<void> {
         const sessionDetail = await this.session.detail(sessionHash)
         const stats = await this.stats(sessionHash)
@@ -225,7 +235,35 @@ export default class Storage {
         }, { where: { alias } })
     }
 
-    public async remove(aliases: string[]): Promise<void> {
+    public async remove(aliases: string[], session: string): Promise<void> {
+        const sessionDetail = await this.session.detail(session)
+        // get all tasks from this users
+        const tasks: any = (await this.database.task.findAll({
+            where: {
+                userEmail: sessionDetail.email,
+                userId: sessionDetail.id,
+            },
+            attributes: ['name', 'fileAliases']
+        })).map((x: any) => {
+            return {
+                ...x,
+                fileAliases: JSON.parse(x.fileAliases)
+            }
+        })
+
+        for(const alias of aliases) {
+            let taskNamesUsed: string[] = []
+            for(const task of tasks) {
+                if(task.fileAliases.includes(alias)) {
+                    taskNamesUsed.push(task.dataValues.name)
+                }
+            }
+            if(taskNamesUsed.length > 0) {
+                const fileDetail = await this.fileInformation(alias)
+                throw new Error(`Gagal menghapus file ${fileDetail.filename.original} karena file masih digunakan oleh tugas: ${taskNamesUsed.join(', ')}.`)
+            }
+        }
+
         for(const alias of aliases) {
             const res: any = await this.database.files.findOne({
                 where: { alias },
@@ -244,10 +282,10 @@ export default class Storage {
             where: { folder: "trash", userId: detail.id, userEmail: detail.email },
             attributes: ['alias']
         })
-        await this.remove(res.map((x: any) => x.alias))
+        await this.remove(res.map((x: any) => x.alias), session)
     }
 
-    public async typedFiles(session: string, mimeTypes: string[]): Promise<StorageFile[]> {
+    public async typedFiles(session: string, mimeTypes: string[], folder: string): Promise<StorageFile[]> {
         let _: StorageFile[] = []
         const sessionDetail = await this.session.detail(session)
         const files: any = await this.database.files.findAll({
@@ -256,7 +294,8 @@ export default class Storage {
                     [Op.in]: mimeTypes
                 },
                 userId: sessionDetail.id,
-                userEmail: sessionDetail.email
+                userEmail: sessionDetail.email,
+                folder
             },
             order: [
                 ['id', 'DESC']

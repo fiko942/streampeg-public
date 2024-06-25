@@ -4,7 +4,8 @@ import Storage from "../../class/Storage";
 export default async function remove(req: Request, res: Response, storage: Storage) {
     try {
         const {aliases} = req.body
-        await storage.remove(aliases)
+        const session = req.headers['x-session'] as string
+        await storage.remove(aliases, session)
         res.json({
             error: true,
             msg: null,

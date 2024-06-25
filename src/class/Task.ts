@@ -1,11 +1,356 @@
 import Database from "./Database";
+import { v4 as uuidv4 } from 'uuid'
+import moment from 'moment-timezone'
+import Session from './Session'
+import { Socket } from 'socket.io'
+import { spawn, exec } from 'child_process'
+import Storage from './Storage'
+import { Op } from 'sequelize'
+import * as os from 'os'
 
 export default class Task {
     private database: Database
+    private session: Session
+    private connections: TaskConnection[]
+    private storage: Storage
 
-    constructor({ database }: {
-        database: Database
+    constructor({ database, session, storage }: {
+        database: Database,
+        session: Session,
+        storage: Storage
     }) {
         this.database = database
+        this.storage = storage
+        this.session = session
+        this.connections = []
+        this.restartAllLiveTasks()
+    }
+
+    private async restartAllLiveTasks(): Promise<void> {
+        const tasks: any = await this.database.task.findAll({
+            order: [
+                ['created', 'ASC']
+            ],
+            where: {
+                pid: {
+                    [Op.not]: null
+                },
+                statusKey: {
+                    [Op.in]: ['running', 'pending']
+                }
+            },
+            attributes: ['alias']
+        })
+        for(const task of tasks) {
+            this.spawnTask(task.alias)
+        }
+    }
+
+    public async addConnection(session: string, socket: Socket): Promise<void> {
+        const sessionDetail = await this.session.detail(session)
+        this.connections.push({
+            user: {
+                id: sessionDetail.id,
+                email: sessionDetail.email,
+            },
+            socket,
+            session
+        })
+
+        // Get all items
+        const res: any = await this.database.task.findAll({
+            where: {
+                userEmail: sessionDetail.email,
+                userId: sessionDetail.id
+            },
+            order: [
+                ['created', 'DESC']
+            ],
+            attributes: ['alias']
+        })
+        let _: TaskItem[] = []
+        for(const r of res) {
+            _.push(await this.detail(r.alias))
+        }
+
+        socket.emit('all-items', _)
+    }
+
+    public async removeConnection(socket: Socket): Promise<void> {
+        this.connections = this.connections.filter(x => x.socket.id !== socket.id)
+    }
+
+    public async detail(alias: string): Promise<TaskItem> {
+        const res: any = await this.database.task.findOne({ where: { alias } })
+        if(!res) { throw new Error('Task was not found with alias: ' + alias) }
+        const taskItem = {
+            id: res.id,
+            alias: res.alias,
+            name: res.name,
+            schedule: {
+                enabled: res.scheduleEnabled,
+                time: res.scheduleTime
+            },
+            file: {
+                shuffle: res.fileShuffle,
+                repeat: res.fileRepeat,
+                aliases: JSON.parse(res.fileAliases)
+            },
+            streamKey: res.streamKey,
+            pid: res.pid,
+            status: {
+                color: res.statusColor,
+                message: res.statusMessage,
+                title: res.statusTitle,
+            },
+            statusKey: res.statusKey,
+            created: res.created,
+            user: {
+                email: res.userEmail,
+                id: res.userId,
+            },
+            currentLiveFile: res.currentLiveFile,
+            currentLiveIndex: res.currentLiveIndex
+        }
+        return taskItem
+    }
+
+    public async create({ name, session, schedule, shuffleFile, repeatFile, aliases, streamKey }: {
+        name: string,
+        session: string,
+        schedule: number | null,
+        shuffleFile: boolean,
+        repeatFile: number,
+        aliases: string[],
+        streamKey: string
+    }): Promise<void> {
+        const taskAlias = uuidv4()
+        const now = moment().tz('Asia/Jakarta')
+        const sessionDetail = await this.session.detail(session)
+        await this.database.task.create({
+            name,
+            alias: taskAlias,
+            scheduleEnabled: schedule !== null,
+            scheduleTime: schedule,
+            fileShuffle: shuffleFile,
+            fileRepeat: repeatFile,
+            fileAliases: JSON.stringify(aliases),
+            streamKey: streamKey,
+            pid: null,
+            statusColor: "orange",
+            statusMessage: "Tugas berhasil dibuat",
+            statusTitle: "Dibuat",
+            statusKey: 'stopped',
+            created: now.unix(),
+            userId: sessionDetail.id,
+            userEmail: sessionDetail.email,
+            currentLiveFile: null,
+            currentLiveIndex: 0
+        })
+        const detail = await this.detail(taskAlias)
+        const connections = this.connections.filter(x => x.user.id === detail.user.id && x.user.email === detail.user.email)
+        for(const connection of connections) {
+            try {
+                connection.socket.emit('new-task', detail)
+            } catch(err) {}
+        }
+        this.spawnTask(taskAlias)
+    }
+
+    public async sendUpdatedTask(alias: string): Promise<void> {
+        const detail = await this.detail(alias)
+        const connections = this.connections.filter(x => x.user.id === detail.user.id && x.user.email === detail.user.email)
+        for(const connection of connections) {
+            try {
+                connection.socket.emit('update-task', detail)
+            } catch(err) {}
+        }
+    }
+
+    private async taskCore(alias: string, file: string, onPid: any = () => {}): Promise<void> {
+        const maxBufferSize = 3000
+
+        const task = await this.detail(alias)
+        const streamUrl = `rtmp://a.rtmp.youtube.com/live2/${task.streamKey}`
+        const filePath = await this.storage.absPath(file)
+        const args: string[] = [
+            '-re',
+            '-i', filePath,
+            '-c:v', 'libx264',
+            '-b:v', `${maxBufferSize / 1000}k`,
+            '-maxrate', `${maxBufferSize / 1000}k`,
+            '-bufsize', `${maxBufferSize / 1000}k`,
+            '-preset', 'veryfast',
+            '-codec', 'copy',
+            '-f', 'flv',
+            streamUrl
+        ]
+        const process = spawn('ffmpeg', args)
+        return new Promise(async (resolve) => {
+            process.on('exit', (code, signal) => {
+                if(code !== null) { console.error(`Process exited with code: ${code}`); resolve(); }
+                if(signal !== null) { console.error(`Process was killed with signal: ${signal}`); resolve(); }
+            })
+
+            process.on('error', err => { console.error(`Failed to start process: ${err.message}`); resolve(); })
+            process.on('close', code => { console.error(`Process exited with code: ${code}`); resolve(); })
+            process.on('disconnect', () => { console.error(`Parent process manually disconnected from the child process`); resolve(); })
+            onPid(process.pid)
+            // Update running state and send to main color
+        })
+    }
+
+    private async waitUntilTaskScheduled(epoch: number, alias: string): Promise<void> {
+        await this.database.task.update({
+            statusKey: 'pending',
+            statusTitle: "Menunggu Jadwal",
+            statusMessage: "Menunggu tenggat waktu yang sudah terjadwal",
+            statusColor: "orange"
+        }, { where: { alias } })
+        await this.sendUpdatedTask(alias)
+        while(true) {
+            const now = moment().tz('Asia/Jakarta').unix()
+            if(now >= epoch)  { return }
+            await new Promise(r => setTimeout(r, 8000)) // Check every 15 second
+            const detail = await this.detail(alias)
+            if(detail.statusKey === 'stopped') { throw new Error('Task has been stopped, wait event has been stopped') }
+        }
+    }
+
+    public async spawnTask(alias: string): Promise<void> {
+        try {
+            let task = await this.detail(alias)
+            if(task.schedule.enabled) {
+                await this.waitUntilTaskScheduled(task.schedule.time as number, alias)
+            }
+            await this.database.task.update({ statusKey: 'running' }, { where: { alias } })
+            await this.sendUpdatedTask(alias)
+            // Prepare files array for going to live
+            let fileAliases: string[] = []
+            for(let i = 0; i < task.file.repeat; i++) {
+                fileAliases.push(...task.file.aliases)
+            }
+            if(task.file.shuffle) {
+                fileAliases = [...Array(1)].flatMap(() => fileAliases).sort(() => Math.random() - 0.5);
+            }
+
+            while(true) {
+                const detail = await this.detail(alias)
+                if(detail.statusKey === 'stopped') { return; }
+                const fileAlias = fileAliases[detail.currentLiveIndex]
+                if(typeof fileAlias === 'string') {
+                    await this.taskCore(alias, fileAlias, async (pid: any) => {
+                        await this.database.task.update({
+                            pid,
+                            statusColor: 'green',
+                            statusMessage: "Streaming sedang berjalan",
+                            statusTitle: "Berjalan",
+                            statusKey: "running",
+                            currentLiveFile: fileAlias,
+                            currentLiveIndex: detail.currentLiveIndex,
+                        }, { where: { alias } })
+                        await this.sendUpdatedTask(alias)
+                    })
+                    await this.database.task.update({
+                        currentLiveIndex: detail.currentLiveIndex + 1,
+                        currentLiveFile: fileAliases[detail.currentLiveIndex + 1]
+                    }, { where: { alias } })
+                    task.currentLiveIndex++
+                    await this.sendUpdatedTask(alias)
+                } else {
+                    await this.database.task.update({
+                        statusKey: "stopped",
+                        statusTitle: "Berhenti",
+                        statusMessage: "Streaming berhenti karena proses live sudah selesai",
+                        statusColor: 'red',
+                        pid: null
+                    }, { where: { alias }})
+                    await this.sendUpdatedTask(alias)
+                    return
+                }
+            }
+        } catch(err: any) {
+            const detail = await this.detail(alias)
+            try {
+                if(detail.pid) { await this.killProcess(detail.pid) }
+            } catch(er) {}
+            await this.database.task.update({
+                statusKey: "stopped",
+                statusTitle: "Error",
+                statusMessage: `${err.message ? err.message : err}`,
+                statusColor: 'red',
+                pid: null
+            }, { where: { alias } })
+            await this.sendUpdatedTask(alias)
+        }
+    }
+
+    private killProcess(pid: number): Promise<void> {
+        return new Promise((resolve, reject) => {
+            const platform = os.platform();
+
+            let command: string;
+
+            if (platform === 'win32') {
+                // Windows uses 'taskkill' command
+                command = `taskkill /PID ${pid} /F`;
+            } else {
+                // Unix-like systems use 'kill' command
+                command = `kill -9 ${pid}`;
+            }
+
+            exec(command, (error: any, stdout: any, stderr: any) => {
+                if (error) {
+                    reject(`Error killing process: ${stderr}`);
+                } else {
+                    resolve();
+                }
+            });
+        });
+    }
+
+    public async stop(alias: string): Promise<void> {
+        const detail = await this.detail(alias)
+        try {
+            if(detail.pid === null) { throw new Error('Process has been killed in before that') }
+            await this.killProcess(detail.pid)
+        } catch(err: any) { console.error(err.message || err) }
+
+        // Update as stopped
+        await this.database.task.update({
+            statusKey: 'stopped',
+            statusTitle: "Berhenti",
+            statusMessage: "Proses live dihentikan oleh pengguna",
+            statusColor: 'red',
+            pid: null
+        }, { where: { alias } })
+        await this.sendUpdatedTask(alias)
+    }
+
+    public async start(alias: string): Promise<void> {
+        const detail = await this.detail(alias)
+        if(detail.statusKey !== 'stopped') {
+            throw new Error('Tugas sedang berjalan')
+        }
+        await this.database.task.update({ statusKey: 'running' }, { where: { alias } })
+        this.spawnTask(alias)
+    }
+
+    public async restart(alias: string): Promise<void> {
+        const detail = await this.detail(alias)
+        if(detail.statusKey !== 'stopped') { throw new Error('Access denied') }
+        await this.stop(alias)
+        await this.database.task.update({
+            statusKey: "restarting",
+            statusTitle: "Merestart",
+            statusMessage: 'Sedang melakukan restart',
+            pid: null,
+            currentLiveFile: null,
+            currentLiveIndex: 0,
+        }, { where: { alias } })
+        await this.sendUpdatedTask(alias)
+
+        await new Promise(r => setTimeout(r, 6000))
+        await this.spawnTask(alias)
     }
 }

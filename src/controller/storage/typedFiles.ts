@@ -5,7 +5,8 @@ export default async function typedFiles(req: Request, res: Response, storage: S
     try {
         const session = req.headers['x-session'] as string
         const mimeTypes = req.body.types
-        const data = await storage.typedFiles(session, mimeTypes)
+        const folder = req.body.folder
+        const data = await storage.typedFiles(session, mimeTypes, folder)
         res.json({
             error: false,
             msg: null,

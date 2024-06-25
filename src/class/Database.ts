@@ -7,6 +7,7 @@ export default class Database {
     public emailResetPasswordToken: ModelCtor<Model<any, any>>
     public files: ModelCtor<Model<any, any>>
     public userLimitStorage: ModelCtor<Model<any, any>>
+    public task: ModelCtor<Model<any, any>>
     private sequelize: Sequelize
 
     constructor() {  
@@ -75,7 +76,11 @@ export default class Database {
             created: DataTypes.BIGINT,
             password: DataTypes.TEXT('long'),
             alias: DataTypes.STRING,
-            ip: DataTypes.STRING
+            ip: DataTypes.STRING,
+            balance: {
+                type: DataTypes.BIGINT,
+                defaultValue: 0
+            }
         })
         
         this.emailResetPasswordToken = this.sequelize.define('emailResetPasswordToken', {
@@ -122,6 +127,32 @@ export default class Database {
             userId: DataTypes.INTEGER,
         })
 
+        this.task = this.sequelize.define('task', {
+            id: {
+                type: DataTypes.INTEGER,
+                primaryKey: true,
+                autoIncrement: true
+            },
+            name: DataTypes.STRING(255),
+            alias: DataTypes.STRING,
+            scheduleEnabled: DataTypes.BOOLEAN,
+            scheduleTime: DataTypes.BIGINT,
+            fileShuffle: DataTypes.BOOLEAN,
+            fileRepeat: DataTypes.INTEGER,
+            fileAliases: DataTypes.TEXT('long'),
+            streamKey: DataTypes.STRING,
+            pid: DataTypes.BIGINT,
+            statusColor: DataTypes.STRING,
+            statusMessage: DataTypes.STRING,
+            statusTitle: DataTypes.STRING,
+            statusKey: DataTypes.STRING,
+            created: DataTypes.BIGINT,
+            userId: DataTypes.BIGINT,
+            userEmail: DataTypes.STRING,
+            currentLiveFile: DataTypes.STRING,
+            currentLiveIndex: DataTypes.INTEGER
+        })
+
         this.init()
     }
 
@@ -132,10 +163,10 @@ export default class Database {
             this.emailVerificationCode,
             this.emailResetPasswordToken,
             this.files,
-            this.userLimitStorage
+            this.userLimitStorage,
+            this.task
         ]
         this.sequelize.sync().then(() => {
-            console.log("Database synced!")
             tables.map((table) => {
                 table.sync().then(() => {
                     console.log('Synced: ' + table.name)

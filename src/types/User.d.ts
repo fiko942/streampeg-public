@@ -11,5 +11,6 @@ declare global {
         created: number;
         alias: string | null;
         ip: string;
+        balance: number;
     }
 }
