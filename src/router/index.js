@@ -76,6 +76,12 @@ const router = createRouter({
       path: '/about',
       meta: { title: "Tentang" },
       component: () => import('../views/About.vue')
+    },
+    {
+      name: "FAQ",
+      path: "/faq",
+      meta: { title: "Pertanyaan Umum" },
+      component: () => import('../views/Faq.vue')
     }
   ]
 })
