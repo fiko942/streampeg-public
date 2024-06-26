@@ -17,6 +17,13 @@
   import moment from 'moment-timezone'
   import DepositDialog from './DepositDialog.vue'
 
+  onMounted(() => {
+    const params = new URL(document.location).searchParams
+    if(params.has('target') && params.get('target') === 'deposit') {
+      depositOpen.value = true
+    }
+  })
+
   const filters = ref([
     {
       name: "Semua",

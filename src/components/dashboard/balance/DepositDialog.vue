@@ -4,7 +4,7 @@
     Input,
     Alert
   } from 'ant-design-vue'
-  import { defineEmits, defineProps, watch, ref } from 'vue'
+  import { defineEmits, defineProps, watch, ref, onMounted } from 'vue'
   import formatRupiah from '@/utils/formatRupiah.js'
   import extractNumber from '@/utils/extractNumbers.js'
   import request from '@/utils/request.js'
@@ -19,7 +19,7 @@
   const loading = ref(false)
   const error = ref(null)
   const transactions = ref([])
-  const midtransClientKey = ref('SB-Mid-client-wvQ2cbqDmjD9YhoJ')
+  const midtransClientKey = ref('SB-Mid-client-Zt1CB0lDAfbuseH0')
   const midtransScript = ref(null)
 
   watch(amount, () => {
@@ -29,7 +29,7 @@
   })
 
   const putSrcSnapMidtrans = () => {
-    const src = 'https://app.sandbox.midtrans.com/snap/snap.js'
+    const src = 'https://app.midtrans.com/snap/snap.js'
     const script = document.createElement('script')
     script.src = src
     script.setAttribute('data-client-key', midtransClientKey.value)
@@ -62,6 +62,7 @@
     request('/balance/deposit', 'POST', { amount: extractNumber(amount.value) })
         .then(data => {
           refreshTransactions()
+          amount.value = formatRupiah(0)
         })
         .catch(err => error.value = err.message ? err.message : err)
         .finally(() => loading.value = false)
