@@ -18,6 +18,7 @@ const contacts = ref([
 ])
 </script>
 <template>
+
     <div class="footer-main-component py-8">
         <div class="footer-container flex gap-6">
             <!-- Left -->

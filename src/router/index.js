@@ -70,6 +70,12 @@ const router = createRouter({
       path: '/app/balance',
       meta: { title: "Saldo" },
       component: () => import('../components/dashboard/balance/index.vue'),
+    },
+    {
+      name: "About",
+      path: '/about',
+      meta: { title: "Tentang" },
+      component: () => import('../views/About.vue')
     }
   ]
 })
