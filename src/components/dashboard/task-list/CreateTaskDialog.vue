@@ -51,7 +51,6 @@
         name: name.value.trim(),
         schedule: scheduling.value ? schedule.value.unix() : null,
         shuffleFile: shuffleFile.value,
-        repeatFile: repeatFile.value,
         aliases: files.value,
         streamKey: streamKey.value,
         infiniteLoop: infiniteLoop.value

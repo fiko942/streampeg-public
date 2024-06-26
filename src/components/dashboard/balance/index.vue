@@ -15,6 +15,7 @@
   } from '@mdi/js'
   import request from '@/utils/request.js'
   import moment from 'moment-timezone'
+  import DepositDialog from './DepositDialog.vue'
 
   const filters = ref([
     {
@@ -68,13 +69,21 @@
 </script>
 
 <template>
+  <DepositDialog :open="depositOpen"
+    @close="depositOpen = false"
+  />
   <Container>
     <div class="flex items-center">
+      <!--   Deposit section   -->
+      <div class="pl-4">
+        <Button class="" @click="depositOpen = true">Deposit</Button>
+      </div>
+
       <Tabs class="w-fit mx-auto flex mt-2" :activeKey="activeFilter" @change="e => activeFilter = e" :disabled="loading">
         <TabPane v-for="filter in filters" :key="filter.key" :id="filter.key" :tab="filter.name"></TabPane>
       </Tabs>
 
-      <div class="flex items-center w-fit ml-auto mr-2 gap-4">
+      <div class="flex items-center w-fit ml-auto mr-4 gap-4">
         <div class="px-3 py-1 flex items-center gap-2 bg-red-100 border-red-400 border-2 rounded-lg">
           <Icon :path="mdiCashMinus" type="mdi" class="text-red-800" />
           <div class="text-red-800">{{ formatRupiah(expense) }}</div>
