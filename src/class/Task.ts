@@ -27,7 +27,7 @@ export default class Task {
         this.database = database
         this.balance = balance
         this.storage = storage
-        this.pricePerMinute = 1.736111111111111
+        this.pricePerMinute = 3.4722
         this.session = session
         this.connections = []
         this.restartAllLiveTasks()
