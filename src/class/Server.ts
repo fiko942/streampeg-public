@@ -98,6 +98,11 @@ export default class Server {
         app.post('/task/remove', (req, res) => controller.task.remove(req, res, this.task))
         app.get('/session/userDashboardData', (req, res) => controller.session.userDashboardData(req, res, this.session))
         app.post('/balance/transactionHistory', (req, res) => controller.balance.transactionHistory(req, res, this.balance))
+        app.post('/balance/deposit', (req, res) => controller.balance.deposit(req, res, this.balance))
+        app.get('/balance/transactions', (req, res) => controller.balance.transactions(req, res, this.balance))
+        app.post('/balance/cancelTransaction', (req, res) => controller.balance.cancelTransaction(req, res, this.balance))
+        app.post('/balance/removeTransaction', (req, res) => controller.balance.removeTransaction(req, res, this.balance))
+        app.post('/balance/midtransNotification', (req, res) => controller.balance.midtransNotification(req, res, this.balance))
 
         app.get('*', (req, res) => this.renderFrontend(req, res))
     }

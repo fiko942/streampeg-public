@@ -1,5 +1,15 @@
 import transactionHistory from "./transactionHistory";
+import deposit from './deposit'
+import transactions from "./transactions";
+import cancelTransaction from "./cancelTransaction";
+import removeTransaction from "./removeTransaction";
+import midtransNotification from './midtransNotification'
 
 export default {
-    transactionHistory
+    transactionHistory,
+    deposit,
+    transactions,
+    cancelTransaction,
+    removeTransaction,
+    midtransNotification
 }

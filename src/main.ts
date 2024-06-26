@@ -1,4 +1,5 @@
 require('dotenv').config()
+require('fix-esm').register()
 
 import Server from "./class/Server"
 import Database from "./class/Database"

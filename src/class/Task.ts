@@ -162,12 +162,11 @@ export default class Task {
         return taskItem
     }
 
-    public async create({ name, session, schedule, shuffleFile, repeatFile, aliases, streamKey, infiniteLoop }: {
+    public async create({ name, session, schedule, shuffleFile, aliases, streamKey, infiniteLoop }: {
         name: string,
         session: string,
         schedule: number | null,
         shuffleFile: boolean,
-        repeatFile: number,
         aliases: string[],
         streamKey: string,
         infiniteLoop: boolean
@@ -181,7 +180,7 @@ export default class Task {
             scheduleEnabled: schedule !== null,
             scheduleTime: schedule,
             fileShuffle: shuffleFile,
-            fileRepeat: repeatFile,
+            fileRepeat: 1,
             fileAliases: JSON.stringify(aliases),
             streamKey: streamKey,
             pid: null,
@@ -302,7 +301,9 @@ export default class Task {
                     if(detail.statusKey === 'stopped') { return; }
                     const fileAlias = fileAliases[detail.currentLiveIndex]
                     if(typeof fileAlias === 'string') {
+                        let _pid = null
                         await this.taskCore(alias, fileAlias, async (pid: any) => {
+                            _pid = pid
                             await this.database.task.update({
                                 pid,
                                 statusColor: 'green',
@@ -314,6 +315,11 @@ export default class Task {
                             }, { where: { alias } })
                             await this.sendUpdatedTask(alias)
                         })
+                        if(_pid !== null) {
+                            try {
+                                await this.killProcess(_pid)
+                            } catch(err) {}
+                        }
                         await this.database.task.update({
                             currentLiveIndex: detail.currentLiveIndex + 1,
                             currentLiveFile: fileAliases[detail.currentLiveIndex + 1]

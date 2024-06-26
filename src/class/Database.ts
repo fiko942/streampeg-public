@@ -1,4 +1,5 @@
 import sequelize, { DataTypes, Model, ModelCtor, Sequelize } from "sequelize";
+import session from "../controller/session";
 
 export default class Database {
     public user: ModelCtor<Model<any, any>>
@@ -10,6 +11,7 @@ export default class Database {
     public task: ModelCtor<Model<any, any>>
     public balanceHistory: ModelCtor<Model<any, any>>
     private sequelize: Sequelize
+    public transaction: ModelCtor<Model<any, any>>
 
     constructor() {  
         this.sequelize = new Sequelize({
@@ -170,6 +172,23 @@ export default class Database {
             at: DataTypes.BIGINT,
             type: DataTypes.STRING
         })
+        
+        this.transaction = this.sequelize.define('transaction', {
+            id: {
+                type: DataTypes.INTEGER,
+                primaryKey: true,
+                autoIncrement: true
+            },
+            alias: DataTypes.STRING,
+            userEmail: DataTypes.STRING,
+            userId: DataTypes.INTEGER,
+            status: DataTypes.STRING,
+            created: DataTypes.BIGINT,
+            amount: DataTypes.FLOAT,
+            userName: DataTypes.STRING,
+            token: DataTypes.STRING,
+            redirectUrl: DataTypes.STRING
+        })
 
         this.init()
     }
@@ -183,7 +202,8 @@ export default class Database {
             this.files,
             this.userLimitStorage,
             this.task,
-            this.balanceHistory
+            this.balanceHistory,
+            this.transaction
         ]
         this.sequelize.sync().then(() => {
             tables.map((table) => {
