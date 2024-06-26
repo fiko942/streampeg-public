@@ -79,7 +79,7 @@ export default class Database {
             alias: DataTypes.STRING,
             ip: DataTypes.STRING,
             balance: {
-                type: DataTypes.FLOAT,
+                type: DataTypes.DOUBLE,
                 defaultValue: 0
             }
         })
@@ -151,7 +151,8 @@ export default class Database {
             userId: DataTypes.BIGINT,
             userEmail: DataTypes.STRING,
             currentLiveFile: DataTypes.STRING,
-            currentLiveIndex: DataTypes.INTEGER
+            currentLiveIndex: DataTypes.INTEGER,
+            infiniteLoop: DataTypes.BOOLEAN
         })
 
         this.balanceHistory = this.sequelize.define('balanceHistory', {
@@ -160,8 +161,8 @@ export default class Database {
                 primaryKey: true,
                 autoIncrement: true
             },
-            change: DataTypes.FLOAT,
-            afterUpdated: DataTypes.FLOAT,
+            change: DataTypes.DOUBLE,
+            afterUpdated: DataTypes.DOUBLE,
             userId: DataTypes.INTEGER,
             userEmail: DataTypes.STRING,
             title: DataTypes.STRING,

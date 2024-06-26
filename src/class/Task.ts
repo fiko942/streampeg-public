@@ -162,14 +162,15 @@ export default class Task {
         return taskItem
     }
 
-    public async create({ name, session, schedule, shuffleFile, repeatFile, aliases, streamKey }: {
+    public async create({ name, session, schedule, shuffleFile, repeatFile, aliases, streamKey, infiniteLoop }: {
         name: string,
         session: string,
         schedule: number | null,
         shuffleFile: boolean,
         repeatFile: number,
         aliases: string[],
-        streamKey: string
+        streamKey: string,
+        infiniteLoop: boolean
     }): Promise<void> {
         const taskAlias = uuidv4()
         const now = moment().tz('Asia/Jakarta')
@@ -192,7 +193,8 @@ export default class Task {
             userId: sessionDetail.id,
             userEmail: sessionDetail.email,
             currentLiveFile: null,
-            currentLiveIndex: 0
+            currentLiveIndex: 0,
+            infiniteLoop
         })
         const detail = await this.detail(taskAlias)
         const connections = this.connections.filter(x => x.user.id === detail.user.id && x.user.email === detail.user.email)
@@ -264,6 +266,12 @@ export default class Task {
         }
     }
 
+    private async isInfiniteLoop(alias: string): Promise<boolean> {
+        const res: any = await this.database.task.findOne({ where: { alias }, attributes: ['infiniteLoop'] })
+        if(!res) { return false }
+        return res.infiniteLoop
+    }
+
     public async spawnTask(alias: string): Promise<void> {
         try {
             let task = await this.detail(alias)
@@ -273,57 +281,62 @@ export default class Task {
             await this.database.task.update({ statusKey: 'running' }, { where: { alias } })
             await this.sendUpdatedTask(alias)
             // Prepare files array for going to live
-            let fileAliases: string[] = []
-            for(let i = 0; i < task.file.repeat; i++) {
-                fileAliases.push(...task.file.aliases)
-            }
-            if(task.file.shuffle) {
+            let fileAliases: string[] = task.file.aliases
+            if(task.file.shuffle) { // shuffle
                 fileAliases = [...Array(1)].flatMap(() => fileAliases).sort(() => Math.random() - 0.5);
             }
 
-            while(true) {
-                const detail = await this.detail(alias)
-                const balance = await this.balance.get(detail.user.id)
-                if(balance < 0) {
-                    await this.stop(alias)
-                    await this.database.task.update({
-                        statusMessage: "Saldo anda tidak cukup untuk menjalankan tugas live"
-                    }, { where: { alias } })
-                    await this.sendUpdatedTask(alias)
-                    return
-                }
-                if(detail.statusKey === 'stopped') { return; }
-                const fileAlias = fileAliases[detail.currentLiveIndex]
-                if(typeof fileAlias === 'string') {
-                    await this.taskCore(alias, fileAlias, async (pid: any) => {
+            do {
+                try {
+                    // Do it for live
+                    const detail = await this.detail(alias)
+                    const balance = await this.balance.get(detail.user.id)
+                    if(balance < 0) {
+                        await this.stop(alias)
                         await this.database.task.update({
-                            pid,
-                            statusColor: 'green',
-                            statusMessage: "Streaming sedang berjalan",
-                            statusTitle: "Berjalan",
-                            statusKey: "running",
-                            currentLiveFile: fileAlias,
-                            currentLiveIndex: detail.currentLiveIndex,
+                            statusMessage: "Saldo anda tidak cukup untuk menjalankan tugas live"
                         }, { where: { alias } })
                         await this.sendUpdatedTask(alias)
-                    })
-                    await this.database.task.update({
-                        currentLiveIndex: detail.currentLiveIndex + 1,
-                        currentLiveFile: fileAliases[detail.currentLiveIndex + 1]
-                    }, { where: { alias } })
-                    task.currentLiveIndex++
-                    await this.sendUpdatedTask(alias)
-                } else {
-                    await this.database.task.update({
-                        statusKey: "stopped",
-                        statusTitle: "Berhenti",
-                        statusMessage: "Streaming berhenti karena proses live sudah selesai",
-                        statusColor: 'red',
-                        pid: null
-                    }, { where: { alias }})
-                    await this.sendUpdatedTask(alias)
-                    return
-                }
+                        return
+                    }
+                    if(detail.statusKey === 'stopped') { return; }
+                    const fileAlias = fileAliases[detail.currentLiveIndex]
+                    if(typeof fileAlias === 'string') {
+                        await this.taskCore(alias, fileAlias, async (pid: any) => {
+                            await this.database.task.update({
+                                pid,
+                                statusColor: 'green',
+                                statusMessage: "Streaming sedang berjalan",
+                                statusTitle: "Berjalan",
+                                statusKey: "running",
+                                currentLiveFile: fileAlias,
+                                currentLiveIndex: detail.currentLiveIndex,
+                            }, { where: { alias } })
+                            await this.sendUpdatedTask(alias)
+                        })
+                        await this.database.task.update({
+                            currentLiveIndex: detail.currentLiveIndex + 1,
+                            currentLiveFile: fileAliases[detail.currentLiveIndex + 1]
+                        }, { where: { alias } })
+                        task.currentLiveIndex++
+                        await this.sendUpdatedTask(alias)
+                    } else {
+                        await this.database.task.update({
+                            currentLiveIndex: 0
+                        }, { where: { alias }})
+                        await this.sendUpdatedTask(alias)
+                    }
+                } catch(err) {}
+            } while(await this.isInfiniteLoop(alias))
+            if(!(await this.isInfiniteLoop(alias))) {
+                await this.database.task.update({
+                    statusKey: "stopped",
+                    statusTitle: "Berhenti",
+                    statusMessage: "Streaming berhenti karena proses live sudah selesai",
+                    statusColor: 'red',
+                    pid: null
+                }, { where: { alias }})
+                await this.sendUpdatedTask(alias)
             }
         } catch(err: any) {
             const detail = await this.detail(alias)
