@@ -8,6 +8,7 @@ import Storage from './Storage'
 import { Op } from 'sequelize'
 import * as os from 'os'
 import Balance from './Balance'
+import ping from 'ping'
 
 export default class Task {
     private database: Database
@@ -31,6 +32,53 @@ export default class Task {
         this.connections = []
         this.restartAllLiveTasks()
         this.decreaseBalanceRuntime()
+        this.pingCheckEveryMinute()
+    }
+
+    private pingSite(site: string, errorCallback: (errorMessage: string) => void): void {
+        // Function to ping the site
+        const pingFunction = () => {
+            ping.promise.probe(site)
+                .then((res: any) => {
+                    if (!res.alive) {
+                        errorCallback(`Ping to ${site} failed`);
+                    } else {
+                        console.log(`Ping to ${site} succeeded: ${res.time} ms`);
+                        if(parseInt(res.time) > 100) {
+                            errorCallback('')
+                        }
+                    }
+                })
+                .catch((err: any) => {
+                    errorCallback(`Error pinging ${site}: ${err.message}`);
+                });
+        };
+
+        // Ping the site immediately, then every 3 seconds
+        pingFunction();
+        setInterval(pingFunction, 2000);
+    }
+
+    private async pingCheckEveryMinute() {
+        this.pingSite('a.rtmp.youtube.com', async () => {
+            const tasks: any = await this.database.task.findAll({
+                order: [
+                    ['created', 'ASC']
+                ],
+                where: {
+                    pid: {
+                        [Op.not]: null
+                    },
+                    statusKey: {
+                        [Op.in]: ['running', 'pending']
+                    }
+                },
+                attributes: ['alias']
+            })
+            for(const task of tasks) {
+                this.restart(task.alias)
+            }
+        })
     }
 
     private async decreaseBalanceRuntime(): Promise<void> {
@@ -216,33 +264,40 @@ export default class Task {
     }
 
     private async taskCore(alias: string, file: string, onPid: any = () => {}): Promise<void> {
-        const maxBufferSize = 3000
+        const maxBufferSize = 2
 
         const task = await this.detail(alias)
         const streamUrl = `rtmp://a.rtmp.youtube.com/live2/${task.streamKey}`
         const filePath = await this.storage.absPath(file)
         const args: string[] = [
             '-re',
+            '-stream_loop', '1',
             '-i', filePath,
             '-c:v', 'libx264',
             '-b:v', `${maxBufferSize / 1000}k`,
             '-maxrate', `${maxBufferSize / 1000}k`,
             '-bufsize', `${maxBufferSize / 1000}k`,
-            '-preset', 'veryfast',
+            '-preset', 'verifast',
             '-codec', 'copy',
             '-f', 'flv',
+            '-g', '120',
             streamUrl
         ]
-        const process = spawn('ffmpeg', args)
+        const process = spawn('ffmpeg', args, {
+            stdio: 'inherit',
+            detached: true
+        })
         return new Promise(async (resolve) => {
             process.on('exit', (code, signal) => {
                 if(code !== null) { console.error(`Process exited with code: ${code}`); resolve(); }
                 if(signal !== null) { console.error(`Process was killed with signal: ${signal}`); resolve(); }
             })
 
+            process.on('disconnect', () => resolve())
             process.on('error', err => { console.error(`Failed to start process: ${err.message}`); resolve(); })
             process.on('close', code => { console.error(`Process exited with code: ${code}`); resolve(); })
             process.on('disconnect', () => { console.error(`Parent process manually disconnected from the child process`); resolve(); })
+            process.on('message', console.log)
             onPid(process.pid)
             // Update running state and send to main color
         })
@@ -413,7 +468,7 @@ export default class Task {
 
     public async restart(alias: string): Promise<void> {
         const detail = await this.detail(alias)
-        if(detail.statusKey !== 'stopped') { throw new Error('Access denied') }
+        if(detail.statusKey !== 'stopped') { return }
         await this.stop(alias)
         await this.database.task.update({
             statusKey: "restarting",
@@ -425,7 +480,7 @@ export default class Task {
         }, { where: { alias } })
         await this.sendUpdatedTask(alias)
 
-        await new Promise(r => setTimeout(r, 6000))
+        await new Promise(r => setTimeout(r, 5000))
         await this.spawnTask(alias)
     }
 

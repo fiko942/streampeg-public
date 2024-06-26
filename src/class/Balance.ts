@@ -114,6 +114,7 @@ export default class Balance {
     }
 
     public async deposit(session: string, amount: number): Promise<DepositResult> {
+        if(amount < 75000) { throw new Error('Err Params') }
         const transactions = await this.transactions(session)
         if(transactions.length >= 3) { throw new Error('Maksimal 3 transaksi diabaikan / dibatalkan, silahkan dihapus transaksi sebelumnya untuk membuat transaksi baru') }
         if(transactions.length > 0) {
