@@ -46,7 +46,7 @@
       type: activeFilter.value
     })
         .then(items => {
-          data.value = [...items, ...data.value]
+          data.value = [...items, ...data.value].sort((b, a) => a.at - b.at)
           hasMore.value = items.length > 0
         })
         .catch(err => console.error(err.message || err))

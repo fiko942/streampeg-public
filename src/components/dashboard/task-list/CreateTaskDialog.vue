@@ -11,10 +11,10 @@
     const files = ref([])
     const chooseFileOpen = ref(false)
     const shuffleFile = ref(false)
-    const repeatFile = ref(1)
     const streamKey = ref('')
     const loading = ref(false)
     const emits = defineEmits(['closed'])
+    const infiniteLoop = ref(false)
 
     const errors = ref({
         name: 'Nama terlalu pendek',
@@ -27,9 +27,8 @@
       errors.value.streamKey = streamKey.value.trim().length < 1 ? 'Wajib diisi' : null
     })
 
-    watch([files.value, shuffleFile, repeatFile], () => {
-      if(repeatFile.value === null || repeatFile.value < 1) { errors.value.file = 'Ulangi tidak valid' }
-      else if(files.value.length < 1) { errors.value.file = 'Pilih file terlebih dahulu' }
+    watch([files.value, shuffleFile], () => {
+      if(files.value.length < 1) { errors.value.file = 'Pilih file terlebih dahulu' }
       else { errors.value.file = null }
     })
 
@@ -55,6 +54,7 @@
         repeatFile: repeatFile.value,
         aliases: files.value,
         streamKey: streamKey.value,
+        infiniteLoop: infiniteLoop.value
       }).then(() => {
         emits('closed')
       }).catch(err => {
@@ -113,16 +113,7 @@
                 <div class="w-fit flex text-sm font-bold mb-1 text-gray-600">File</div>
                 <div class="flex items-end gap-3">
                     <Checkbox :checked="shuffleFile" @change="e => shuffleFile = e.target.checked">Acak</Checkbox>
-                    <div>
-                        <div class="text-xs text-gray-400">Ulangi</div>
-                        <InputNumber
-                            :keyboard="true"
-                            :min="1"
-                            class="mt-1"
-                            :value="repeatFile"
-                            @change="e => repeatFile = e"
-                        />
-                    </div>
+                    <Checkbox :checked="infiniteLoop" @change="e => infiniteLoop = e.target.checked">Infinite Loop</Checkbox>
                     <button class="bg-gray-300 rounded-lg px-3 py-1 hover:bg-gray-400" @click="chooseFileOpen = true">Pilih File ({{ files.length }})</button>
                 </div>
                 <p v-if="errors.file" class="text-xs text-red-700">{{ errors.file }}</p>
