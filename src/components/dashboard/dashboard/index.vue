@@ -9,6 +9,7 @@ import {
   mdiServer,
   mdiCash
 } from '@mdi/js'
+import ServerMonitoring from './ServerMonitoring.vue'
 
 const userDetail = ref(null)
 const refreshInterval = ref(null)
@@ -80,6 +81,6 @@ onUnmounted(() => clearInterval(refreshInterval.value))
             </div>
           </div>
         </div>
-        <div v-if="profile && profile.status === 4004">Is Developer</div>
+        <ServerMonitoring v-if="profile && profile.status === 4004" />
     </Container>
 </template>
