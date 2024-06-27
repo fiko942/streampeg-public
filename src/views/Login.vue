@@ -12,6 +12,7 @@ import googleIcon from '@/assets/icon/company/google.png'
 import validator from 'validator'
 import request from '@/utils/request';
 import AuthenticatedRedirector from '@/components/AuthenticatedRedirector.vue'
+import { useRouter } from 'vue-router'
 
 const email = ref('')
 const password = ref('')
@@ -21,6 +22,8 @@ const errors = ref({
     password: 'Password terlalu pendek',
     global: false
 })
+
+const router = useRouter()
 
 watch([email, password], ([email, password]) => {
     const validEmail = validator.isEmail(email.trim())
@@ -36,6 +39,7 @@ const login = () => {
         request('/auth/login', 'POST', { email: email.value, password: password.value }).then((data) => {
             if(data.hash) {
                 $cookies.set('session', data.hash)
+                router.push('/app')
             }
         }).catch(err => errors.value.global = err.toString()).finally(() => loginDisabled.value = false)
     }

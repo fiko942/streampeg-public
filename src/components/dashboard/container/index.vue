@@ -4,6 +4,36 @@
     import Icon from '@jamescoyle/vue-icon'
     import { mdiBell, mdiAccountCircle } from '@mdi/js'
     import Sidebar from './Sidebar.vue'
+    import {useRouter} from 'vue-router'
+    import { ref, watch, onMounted } from 'vue'
+    import request from '@/utils/request.js'
+    import cookies from 'vue-cookies'
+
+    const registredValidate = () => {
+      request('/session/isValid', 'POST', {
+        session: cookies.get('session')
+      }).then(data => {
+        if(!data.valid) {
+          window.location.href = '/login'
+        }
+      }).catch(err => console.error(err))
+    }
+
+    const currentPath = ref(null)
+
+    onMounted(() => {
+      currentPath.value = window.location.pathname
+    })
+
+    const router = useRouter()
+    router.afterEach((to, from, next) => {
+      currentPath.value = to.fullPath
+    })
+
+    watch(currentPath, () => {
+      registredValidate()
+    })
+
 </script>
 
 <style src="@/styles/DashboardContainer.scss"></style>

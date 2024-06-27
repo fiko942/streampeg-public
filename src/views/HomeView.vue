@@ -68,12 +68,12 @@ const features = ref([
   },
   {
     name: "Harga",
-    value: "Rp. 15.000/Menit/Stream",
+    value: "Rp. 3,4722 perMenit perStream",
     icon: mdiCurrencyUsd,
   },
   {
     name: "Demo",
-    value: "Gratis saldo 50.000 untuk pengguna baru dengan konfirmasi",
+    value: "Gratis saldo Rp 15.000 untuk pengguna baru",
     icon: mdiAccountHardHatOutline
   },
   {
