@@ -12,6 +12,7 @@ import {
 
 const userDetail = ref(null)
 const refreshInterval = ref(null)
+const profile = ref(null)
 
 const refresh = () => {
   request('/session/userDashboardData', 'GET')
@@ -21,8 +22,16 @@ const refresh = () => {
       .catch(err => console.error(err.message))
 }
 
+const getProfile = () => {
+  request('/user/profile', 'POST')
+      .then(data => {
+        profile.value = data
+      }).catch(err => console.error(err.message || err))
+}
+
 onMounted(() => {
   refresh()
+  getProfile()
 
   refreshInterval.value = setInterval(refresh, 15000)
 })
@@ -71,5 +80,6 @@ onUnmounted(() => clearInterval(refreshInterval.value))
             </div>
           </div>
         </div>
+        <div v-if="profile && profile.status === 4004">Is Developer</div>
     </Container>
 </template>
