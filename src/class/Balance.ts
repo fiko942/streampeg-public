@@ -4,17 +4,21 @@ import Session from './Session'
 import { Op } from 'sequelize'
 import { v4 as uuidv4 } from 'uuid'
 import fetch from 'node-fetch'
+import Storage from './Storage'
 
 export default class Balance {
     private database: Database
     private session: Session
+    private storage: Storage
 
-    constructor({ database, session }: {
+    constructor({ database, session, storage }: {
         database: Database,
-        session: Session
+        session: Session,
+        storage: Storage
     }) {
         this.session = session
         this.database = database
+        this.storage = storage
     }
 
     public async get(userId: number): Promise<number> {
@@ -56,6 +60,7 @@ export default class Balance {
                 await this.database.transaction.update({
                     status: 'success'
                 }, { where: { id: res.id } })
+                await this.storage.setLimit(id, 5120)
             }
         }
 
