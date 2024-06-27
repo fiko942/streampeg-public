@@ -26,6 +26,8 @@ declare global {
         disk: {
             total: number;
             usage: number;
-        }
+            percentage: number;
+        },
+        at: number;
     }
 }

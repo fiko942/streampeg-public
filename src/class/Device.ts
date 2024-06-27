@@ -72,8 +72,10 @@ export default class Device {
                 networkUsage: item.networkUsage,
                 disk: {
                     total: item.diskTotal,
-                    usage: item.diskUsage
-                }
+                    usage: item.diskUsage,
+                    percentage: (item.diskUsage / item.diskTotal) * 100
+                },
+                at: item.at
             })
         }
         return _
@@ -95,6 +97,14 @@ export default class Device {
                 diskUsage: performanceData.diskUsage,
                 diskTotal: performanceData.diskTotal
             })
+            const expiredtime = moment().tz('Asia/Jakarta').subtract(5, 'days').unix()
+            await this.database.performance.destroy({
+                where: {
+                    at: {
+                        [Op.lt]: expiredtime
+                    }
+                }
+            })
             await new Promise(r => setTimeout(r, every))
         }
     }
@@ -103,6 +113,6 @@ export default class Device {
         database: Database
     }) {
         this.database = database
-        this.recordPerformance({ every: 10000 })
+        this.recordPerformance({ every: 30000 })
     }
 }
