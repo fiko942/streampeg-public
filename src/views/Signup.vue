@@ -89,7 +89,7 @@ const register = () => {
             >
                 <div>Saya setuju dengan 
                     <router-link class="hover:text-gray-500" to='/terms'><b><u>Ketentuan Layanan</u></b></router-link> dan
-                    <router-link class="hover:text-gray-500" to="/privacy"><b><u>Kebijakan Privasi</u></b></router-link> {{ config.app.name }}
+                    <router-link class="hover:text-gray-500" to="/terms#privacy-policy"><b><u>Kebijakan Privasi</u></b></router-link> {{ config.app.name }}
                 </div>
             </Checkbox>
             <p class='text-red-700 text-xs ml-1 mt-1' v-if="!agree">Required</p>

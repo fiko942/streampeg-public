@@ -1,13 +1,12 @@
 <script setup>
     import icon from '@/assets/icon/streampeg-rectangle.png'
     import config from '@/config'
-    import Icon from '@jamescoyle/vue-icon'
-    import { mdiBell, mdiAccountCircle } from '@mdi/js'
     import Sidebar from './Sidebar.vue'
     import {useRouter} from 'vue-router'
     import { ref, watch, onMounted } from 'vue'
     import request from '@/utils/request.js'
     import cookies from 'vue-cookies'
+    import Profile from './Profile.vue'
 
     const registredValidate = () => {
       request('/session/isValid', 'POST', {
@@ -48,8 +47,7 @@
                 </router-link>
             </div>
             <div class="right flex items-center w-fit ml-auto mr-0 gap-3">
-                <Icon type="mdi" :path="mdiBell"></Icon>
-                <Icon type="mdi" :path="mdiAccountCircle"></Icon>
+                <Profile  />
             </div>
         </div>
         <div class="flex-content flex">

@@ -45,6 +45,7 @@ const contacts = ref([
                         <router-link to="/faq" class="hover:text-gray-500">Pertanyaan Umum</router-link>
                         <router-link to="/terms" class="hover:text-gray-500">Ketentuan</router-link>
                         <router-link to="/terms#privacy-policy" class="hover:text-gray-500">Privasi</router-link>
+                        <router-link to="/meet-our-team" class="hover:text-gray-500">Temui Tim Kami</router-link>
                     </div>
                 </div>
                 <div class="link-container">

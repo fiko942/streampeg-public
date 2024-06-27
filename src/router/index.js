@@ -94,6 +94,12 @@ const router = createRouter({
       path: "/coming-soon",
       meta: { title: "Coming Soon" },
       component: () => import('../views/ComingSoon.vue')
+    },
+    {
+      name: "Meet Our Team",
+      path: "/meet-our-team",
+      meta: { title: "Temui Tim Kami" },
+      component: () => import('../views/MeetOurTeam.vue')
     }
   ]
 })

@@ -90,7 +90,7 @@
         <TabPane v-for="filter in filters" :key="filter.key" :id="filter.key" :tab="filter.name"></TabPane>
       </Tabs>
 
-      <div class="flex items-center w-fit ml-auto mr-4 gap-4">
+<!--      <div class="flex items-center w-fit ml-auto mr-4 gap-4">
         <div class="px-3 py-1 flex items-center gap-2 bg-red-100 border-red-400 border-2 rounded-lg">
           <Icon :path="mdiCashMinus" type="mdi" class="text-red-800" />
           <div class="text-red-800">{{ formatRupiah(expense) }}</div>
@@ -99,7 +99,7 @@
           <Icon :path="mdiCashPlus" type="mdi" class="text-green-800" />
           <div class="text-green-800">{{ formatRupiah(income) }}</div>
         </div>
-      </div>
+      </div>-->
     </div>
     <div v-if="data.length < 1" class="flex items-center w-fit mt-32 mx-auto">
       <Empty description="Tidak ada transaksi" />
