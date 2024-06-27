@@ -20,7 +20,7 @@ const session = new Session({ database })
 const storage = new Storage({ database, session, user })
 const balance = new Balance({ database, session })
 const task = new Task({ database, session, storage, balance })
-const auth = new Auth({ database, user, encryption, session, email, storage })
+const auth = new Auth({ database, user, encryption, session, email, storage, balance })
 
 // @ts-ignore
 const server = new Server(process.env.SERVER_PORT, {

@@ -43,7 +43,6 @@ export default class Task {
                     if (!res.alive) {
                         errorCallback(`Ping to ${site} failed`);
                     } else {
-                        console.log(`Ping to ${site} succeeded: ${res.time} ms`);
                         if(parseInt(res.time) > 100) {
                             errorCallback('')
                         }

@@ -6,6 +6,7 @@ import moment from 'moment-timezone'
 import { v4 as uuidv4 } from 'uuid'
 import Email from "./Email";
 import Storage from "./Storage";
+import Balance from './Balance'
 
 export default class Auth {
     private database: Database
@@ -14,11 +15,13 @@ export default class Auth {
     private session: Session
     private email: Email
     private storage: Storage
+    private balance: Balance
 
-    constructor({ database, user, encryption, session, email, storage }: {
+    constructor({ database, user, encryption, session, email, storage, balance }: {
         database: Database,
         user: User,
         encryption: Encryption,
+        balance: Balance,
         session: Session,
         email: Email,
         storage: Storage
@@ -29,6 +32,7 @@ export default class Auth {
         this.storage = storage
         this.email = email
         this.encryption = encryption
+        this.balance = balance
     }
 
     async login(email: string, password: string): Promise<string> {
@@ -51,7 +55,6 @@ export default class Auth {
         if(exists) { throw new Error('Email sudah terdaftar') }
         password = password.trim()
         const now = moment().tz('Asia/Jakarta').unix()
-        await this.user.sentMailVerification(email)
         const u: any = await this.database.user.create({
             email,
             password: this.encryption.encrypt(password),
@@ -60,8 +63,10 @@ export default class Auth {
             banned: false,
             created: now,
             alias: null,
-            ip: null
+            ip: null,
+            balance: 0
         })
+        await this.user.sentMailVerification(email)
         await this.storage.setLimit(u.id, 0)
     }
 
@@ -86,7 +91,20 @@ export default class Auth {
             where: { email: res.email }
         })
         const user = await this.user.detail(res.email, 'email')
-        await this.storage.setLimit(parseInt(user.id), 5120)
+        const realPersons: string[] = ['@gmail.com']
+        const i = realPersons.findIndex(x => user.email.includes(x))
+        if(i>=0) {
+            await this.storage.setLimit(parseInt(user.id), 150)
+            await this.balance.put({
+                email: user.email,
+                id: parseInt(user.id),
+                amount: 15000,
+                type: 'topup',
+                title: "Bonus pendaftaran",
+                description: "Bonus pendaftaran, karena terdeteksi bukan spam ataupun bot, silahkan gunakan saldo ini untuk melakukan trial / demo dengan sebaik baiknya"
+            })
+            console.log('balance has been put')
+        }
     }
     
     public async forgotPassword(email: string): Promise<void> {

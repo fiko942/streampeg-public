@@ -25,6 +25,14 @@ export default class User {
         return count > 0
     }
 
+    public async isBanned(id: number): Promise<boolean> {
+        const res: any = await this.database.user.findOne({
+            where: { id },
+            attributes: ['banned']
+        })
+        return res.banned
+    }
+
     public async sentMailVerification(userEmail: string): Promise<void> {
         const detail = await this.detail(userEmail, 'email')
         if(detail.banned) { throw new Error('Akun dinonaktifkan') }

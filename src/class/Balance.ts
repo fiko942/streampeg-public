@@ -52,9 +52,11 @@ export default class Balance {
                 },
                 attributes: ['id']
             })
-            await this.database.transaction.update({
-                status: 'success'
-            }, { where: { id: res.id } })
+            if(res) {
+                await this.database.transaction.update({
+                    status: 'success'
+                }, { where: { id: res.id } })
+            }
         }
 
         const balance = await this.get(id)
