@@ -15,6 +15,7 @@ import { Server as SocketServer } from 'socket.io'
 import Balance from './Balance'
 import path from 'path'
 import fs from 'fs'
+import Device from './Device'
 
 const storage = multer.memoryStorage()
 const upload = multer({
@@ -34,9 +35,10 @@ export default class Server {
     private balance: Balance
     private frontendRootPath: string;
     private frontendIndex: string
+    private device: Device
     
     constructor(port: number, {
-        auth, session, encryption, user, database, storage, task, balance
+        auth, session, encryption, user, database, storage, task, balance, device
     }: { 
         auth: Auth,
         session: Session,
@@ -45,10 +47,12 @@ export default class Server {
         user: User,
         database: Database,
         storage: Storage,
-        balance: Balance
+        balance: Balance,
+        device: Device
      }) {
         this.port = port
         this.app = null
+        this.device = device
         this.balance = balance
         this.auth = auth
         this.session = session
@@ -104,6 +108,7 @@ export default class Server {
         app.post('/balance/removeTransaction', (req, res) => controller.balance.removeTransaction(req, res, this.balance))
         app.post('/balance/midtransNotification', (req, res) => controller.balance.midtransNotification(req, res, this.balance))
         app.post('/user/profile', (req, res) => controller.user.profile(req, res, this.user))
+        app.get('/device/performanceReports', (req, res) => controller.device.performanceReports(req, res, this.device))
 
         app.get('*', (req, res) => this.renderFrontend(req, res))
     }

@@ -4,6 +4,7 @@ import storage from "./storage";
 import task from './task'
 import balance from './balance'
 import user from './user'
+import device from './device'
 
 export default {
     auth,
@@ -11,5 +12,6 @@ export default {
     storage,
     task,
     balance,
-    user
+    user,
+    device
 }

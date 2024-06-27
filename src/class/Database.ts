@@ -12,6 +12,7 @@ export default class Database {
     public balanceHistory: ModelCtor<Model<any, any>>
     private sequelize: Sequelize
     public transaction: ModelCtor<Model<any, any>>
+    public performance: ModelCtor<Model<any, any>>
 
     constructor() {  
         this.sequelize = new Sequelize({
@@ -194,6 +195,22 @@ export default class Database {
             redirectUrl: DataTypes.STRING
         })
 
+        this.performance = this.sequelize.define('performance', {
+            id: {
+                type: DataTypes.INTEGER,
+                primaryKey: true,
+                autoIncrement: true
+            },
+            at: DataTypes.BIGINT,
+            usedCpu: DataTypes.FLOAT,
+            totalMemory: DataTypes.BIGINT,
+            usedMemory: DataTypes.BIGINT,
+            percentageUsedMemory: DataTypes.FLOAT,
+            networkUsage: DataTypes.BIGINT,
+            diskUsage: DataTypes.BIGINT,
+            diskTotal: DataTypes.BIGINT
+        })
+
         this.init()
     }
 
@@ -207,8 +224,10 @@ export default class Database {
             this.userLimitStorage,
             this.task,
             this.balanceHistory,
-            this.transaction
+            this.transaction,
+            this.performance
         ]
+
         this.sequelize.sync().then(() => {
             tables.map((table) => {
                 table.sync().then(() => {

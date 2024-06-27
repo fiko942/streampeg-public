@@ -28,6 +28,7 @@
     "ping": "^0.4.4",
     "sequelize": "^6.37.3",
     "socket.io": "^4.7.5",
+    "systeminformation": "^5.22.11",
     "uuid": "^10.0.0"
   },
   "devDependencies": {
