@@ -103,6 +103,7 @@ export default class Server {
         app.post('/balance/cancelTransaction', (req, res) => controller.balance.cancelTransaction(req, res, this.balance))
         app.post('/balance/removeTransaction', (req, res) => controller.balance.removeTransaction(req, res, this.balance))
         app.post('/balance/midtransNotification', (req, res) => controller.balance.midtransNotification(req, res, this.balance))
+        app.post('/user/profile', (req, res) => controller.user.profile(req, res, this.user))
 
         app.get('*', (req, res) => this.renderFrontend(req, res))
     }

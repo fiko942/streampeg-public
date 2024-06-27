@@ -83,6 +83,10 @@ export default class Database {
             balance: {
                 type: DataTypes.DOUBLE,
                 defaultValue: 0
+            },
+            isDeveloper: {
+                type: DataTypes.BOOLEAN,
+                defaultValue: false
             }
         })
         

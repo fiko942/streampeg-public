@@ -2,16 +2,21 @@ import Database from "./Database";
 import Email from "./Email";
 import moment from 'moment-timezone'
 import crypto from 'crypto'
+import Session from './Session'
 
 export default class User {
     private database: Database
     private email: Email
-    constructor({ database, email }: {
+    private session: Session
+    
+    constructor({ database, email, session }: {
         database: Database,
-        email: Email
+        email: Email,
+        session: Session
     }) {
         this.database = database
         this.email = email
+        this.session = session
     }
 
     public async exists(search: any, type: "email" | "id"): Promise<boolean> {
@@ -84,7 +89,21 @@ Link Verifikasi: ${verificationLink}`
             password: res.password,
             alias: res.alias,
             ip: res.ip,
-            balance: res.balance
+            balance: res.balance,
+            isDeveloper: res.isDeveloper,
+            name: res.name
+        }
+    }
+
+    public async profile(session: string): Promise<UserProfile> {
+        const detail = await this.session.detail(session)
+        const userDetail = await this.detail(detail.id, 'id')
+        return {
+            name: userDetail.name,
+            email: userDetail.email,
+            created: userDetail.created,
+            balance: userDetail.balance,
+            status: userDetail.isDeveloper ? 4004 : 4003
         }
     }
 }
