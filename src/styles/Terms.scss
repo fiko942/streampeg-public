@@ -1,0 +1,68 @@
+.terms-page {
+
+  .bg-gradient {
+    background-size: 100% 100%;
+    background-position: 0px 0px,0px 0px,0px 0px,0px 0px,0px 0px,0px 0px,0px 0px,0px 0px,0px 0px,0px 0px,0px 0px;
+    background-image: radial-gradient(18% 28% at 24% 50%, #CEFAFFFF 7%, #073AFF00 100%),radial-gradient(18% 28% at 18% 71%, #FFFFFF59 6%, #073AFF00 100%),radial-gradient(70% 53% at 36% 76%, #73F2FFFF 0%, #073AFF00 100%),radial-gradient(42% 53% at 15% 94%, #FFFFFFFF 7%, #073AFF00 100%),radial-gradient(42% 53% at 34% 72%, #FFFFFFFF 7%, #073AFF00 100%),radial-gradient(18% 28% at 35% 87%, #FFFFFFFF 7%, #073AFF00 100%),radial-gradient(31% 43% at 7% 98%, #FFFFFFFF 24%, #073AFF00 100%),radial-gradient(35% 56% at 91% 74%, #8A4FFFF5 9%, #073AFF00 30%),radial-gradient(74% 86% at 67% 38%, #9290C3 24%, #073AFF00 100%),linear-gradient(125deg, #1B1A55 1%, #4C00FCFF 30%);
+  }
+
+  li {
+    list-style-type: decimal;
+  }
+
+  .small-container {
+    width: 1120px;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    margin-inline: auto;
+
+    .flex-main.first {
+      @media screen and (max-width: 800px) {
+        flex-direction: column;
+
+        .left {
+          width: calc(100vw - 50px);
+          margin-inline: auto;
+        }
+
+        .right img {
+          width: calc(100vw - 50px) !important;
+          display: flex;
+          margin-inline: auto;
+          margin-top: 20px;
+        }
+      }
+    }
+
+    .flex-main {
+      display: flex;
+      width: 100%;
+
+
+
+      .right {
+        .image {
+          width: 1000px !important;
+          max-width: 100%;
+        }
+      }
+
+      .left {
+        .slogan {
+          color: black;
+          font-weight: 700;
+          font-size: 62px;
+          line-height: 81px;
+        }
+
+        .subslogan {
+          font-size: 22px;
+          line-height: 33px;
+          font-weight: 400px;
+          margin-top: 24px;
+        }
+      }
+    }
+  }
+}
