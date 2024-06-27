@@ -44,13 +44,13 @@ const contacts = ref([
                         <router-link to="/about" class="hover:text-gray-500">Tentang</router-link>
                         <router-link to="/faq" class="hover:text-gray-500">Pertanyaan Umum</router-link>
                         <router-link to="/terms" class="hover:text-gray-500">Ketentuan</router-link>
-                        <router-link to="/privacy" class="hover:text-gray-500">Privasi</router-link>
+                        <router-link to="/terms#privacy-policy" class="hover:text-gray-500">Privasi</router-link>
                     </div>
                 </div>
                 <div class="link-container">
                     <div class="title font-bold text-gray-500">Integrasi</div>
                     <div class="links flex flex-col mt-2 font-semibold text-gray-800">
-                        <router-link to="/api" class="hover:text-gray-500">API</router-link>
+                        <router-link to="/coming-soon" class="hover:text-gray-500">API</router-link>
                     </div>
                 </div>
             </div>

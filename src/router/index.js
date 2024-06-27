@@ -86,8 +86,14 @@ const router = createRouter({
     {
       name: "Terms",
       path: "/terms",
-      meta: { title: "Ketentuan" },
+      meta: { title: "Ketentuan dan Kebijakan Layanan" },
       component: () => import('../views/Terms.vue')
+    },
+    {
+      name: "Coming Soon",
+      path: "/coming-soon",
+      meta: { title: "Coming Soon" },
+      component: () => import('../views/ComingSoon.vue')
     }
   ]
 })
