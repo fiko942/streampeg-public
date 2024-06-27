@@ -9,24 +9,28 @@ import { Op } from 'sequelize'
 import * as os from 'os'
 import Balance from './Balance'
 import ping from 'ping'
+import User from './User'
 
 export default class Task {
     private database: Database
     private session: Session
     private connections: TaskConnection[]
+    private user: User
     private storage: Storage
     private pricePerMinute: number
     private balance: Balance
 
-    constructor({ database, session, storage, balance }: {
+    constructor({ database, session, storage, balance, user }: {
         database: Database,
         session: Session,
         storage: Storage,
-        balance: Balance
+        balance: Balance,
+        user: User
     }) {
         this.database = database
         this.balance = balance
         this.storage = storage
+        this.user = user
         this.pricePerMinute = 3.4722
         this.session = session
         this.connections = []
@@ -348,6 +352,15 @@ export default class Task {
                         await this.stop(alias)
                         await this.database.task.update({
                             statusMessage: "Saldo anda tidak cukup untuk menjalankan tugas live"
+                        }, { where: { alias } })
+                        await this.sendUpdatedTask(alias)
+                        return
+                    }
+                    // Check if  user is banned
+                    if(await this.user.isBanned(detail.user.id)) {
+                        await this.stop(alias)
+                        await this.database.task.update({
+                            statusMessage: "Tugas diberhentikan karena akun anda tidak mendapatkan akses"
                         }, { where: { alias } })
                         await this.sendUpdatedTask(alias)
                         return

@@ -19,7 +19,7 @@ const user = new User({ database, email })
 const session = new Session({ database })
 const storage = new Storage({ database, session, user })
 const balance = new Balance({ database, session, storage })
-const task = new Task({ database, session, storage, balance })
+const task = new Task({ database, session, storage, balance, user })
 const auth = new Auth({ database, user, encryption, session, email, storage, balance })
 
 // @ts-ignore
