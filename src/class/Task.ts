@@ -37,6 +37,28 @@ export default class Task {
         this.restartAllLiveTasks()
         this.decreaseBalanceRuntime()
         this.pingCheckEveryMinute()
+        this.autoPutStat({every: 1.8e+6})
+    }
+
+    private async autoPutStat({every}: { every: number }): Promise<void> {
+        const refresh = async () => {
+            const data = await this.getTotalDecimalTodayStat()
+            const now = moment().tz('Asia/Jakarta').unix()
+            await this.database.stats.create({
+                at: now,
+                runningTasks: data.tasks.running,
+                stoppedTasks: data.tasks.stopped,
+                pendingTasks: data.tasks.pending,
+                users: data.users,
+                deposit: data.deposit,
+                decreasedSaldoByTasks: data.decreasedSaldoByTask
+            })
+        }
+
+        try {
+            await refresh()
+        }catch(err) { console.error(err) }
+        setInterval(refresh, every)
     }
 
     private pingSite(site: string, errorCallback: (errorMessage: string) => void): void {
@@ -504,5 +526,50 @@ export default class Task {
         await this.database.task.destroy({
             where: { alias }
         })
+    }
+
+    public async getTotalDecimalTodayStat(): Promise<TodayDecimalStat> {
+        const start = moment().tz('Asia/Jakarta').startOf('day').unix()
+        const end = moment().tz('Asia/Jakarta').endOf('day').unix()
+
+        const runningTasks = await this.database.task.count({  where: { pid: { [Op.not]: null }, statusKey: 'running' }  })
+        const stoppedTasks = await this.database.task.count({  where: { pid: null, statusKey: 'stopped' }  })
+        const pendingTasks = await this.database.task.count({  where: { pid: null, statusKey: 'pending' }  })
+        const usersCount = await this.database.user.count()
+        // Get the all deposit amount
+        let deposit: number = 0
+        const transactions: any = await this.database.transaction.findAll({
+            where: {
+                created: {
+                    [Op.between]: [start, end],
+                },
+                status: 'success'
+            },
+            attributes: ['amount']
+        })
+        for(const transaction of transactions) {
+            deposit+= transaction.amount
+        }
+        // get decreased saldo by tasks
+        let decreasedSaldo: number = 0
+        const histories: any = await this.database.balanceHistory.findAll({
+            where: { at: { [Op.between]: [start, end] } },
+            attributes: ['change']
+        })
+        for(const history of histories) {
+            decreasedSaldo+= history.change
+        }
+        decreasedSaldo = decreasedSaldo - decreasedSaldo - decreasedSaldo
+
+        return {
+            tasks: {
+                running: runningTasks,
+                pending: pendingTasks,
+                stopped: stoppedTasks
+            },
+            users: usersCount,
+            deposit: deposit,
+            decreasedSaldoByTask: decreasedSaldo
+        }
     }
 }

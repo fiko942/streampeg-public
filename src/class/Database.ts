@@ -13,6 +13,7 @@ export default class Database {
     private sequelize: Sequelize
     public transaction: ModelCtor<Model<any, any>>
     public performance: ModelCtor<Model<any, any>>
+    public stats: ModelCtor<Model<any, any>>
 
     constructor() {  
         this.sequelize = new Sequelize({
@@ -211,6 +212,21 @@ export default class Database {
             diskTotal: DataTypes.BIGINT
         })
 
+        this.stats = this.sequelize.define('stats', {
+            id: {
+                type: DataTypes.INTEGER,
+                primaryKey: true,
+                autoIncrement: true
+            },
+            at: DataTypes.BIGINT,
+            runningTasks: DataTypes.BIGINT,
+            pendingTasks: DataTypes.BIGINT,
+            stoppedTasks: DataTypes.BIGINT,
+            users: DataTypes.BIGINT,
+            deposit: DataTypes.FLOAT,
+            decreasedSaldoByTasks: DataTypes.FLOAT
+        })
+
         this.init()
     }
 
@@ -225,7 +241,8 @@ export default class Database {
             this.task,
             this.balanceHistory,
             this.transaction,
-            this.performance
+            this.performance,
+            this.stats
         ]
 
         this.sequelize.sync().then(() => {

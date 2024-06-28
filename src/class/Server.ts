@@ -109,6 +109,7 @@ export default class Server {
         app.post('/balance/midtransNotification', (req, res) => controller.balance.midtransNotification(req, res, this.balance))
         app.post('/user/profile', (req, res) => controller.user.profile(req, res, this.user))
         app.get('/device/performanceReports', (req, res) => controller.device.performanceReports(req, res, this.device))
+        app.get('/task/getTotalDecimalTodayStat', (req,res) => controller.task.getTotalDecimalTodayStat(req, res, this.task))
 
         app.get('*', (req, res) => this.renderFrontend(req, res))
     }

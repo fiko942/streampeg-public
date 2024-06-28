@@ -50,4 +50,15 @@ declare global {
     count: number;
     taskAliases: string[];
   }
+
+  interface TodayDecimalStat {
+    tasks: {
+      running: number;
+      pending: number;
+      stopped: number;
+    };
+    users: number;
+    deposit: number;
+    decreasedSaldoByTask: number;
+  }
 }
