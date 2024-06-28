@@ -1,5 +1,5 @@
 <script setup>
-  import {onMounted, ref, watch} from 'vue'
+  import {onMounted, ref, watch, onUnmounted} from 'vue'
   import moment from 'moment-timezone'
   import request from '@/utils/request.js'
   import {
@@ -22,6 +22,13 @@
     refreshInterval.value = setInterval(() => {
         refresh()
     }, 15000)
+  })
+
+  onUnmounted(() => {
+    if(refreshInterval.value) {
+      clearInterval(refreshInterval.value)
+      refreshInterval.value = null
+    }
   })
 
   watch(data, () => {
@@ -75,7 +82,7 @@
       labels: data.map(x => moment(x.at*1000).format('DD MMMM HH:mm')),
       datasets: [
           {
-            label: 'Network Usage Usage',
+            label: 'Network Usage',
             backgroundColor: 'purple',
             data: data.map(x => x.networkUsage),
           }

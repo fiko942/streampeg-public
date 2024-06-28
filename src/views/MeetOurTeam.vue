@@ -26,10 +26,10 @@
       image: wftimage
     },
     {
-      name: "Mutia",
+      name: "Rhima Muthiya Qanita",
       roles: ['Customer Service'],
       contacts: [
-
+        { name: "Email", url: "mailto:rhimamuthiya396@gmail.com", icon: mdiEmailOutline },
       ],
       image: mutiaImage
     }
@@ -52,8 +52,8 @@
         <div class="desc text-gray-700 text-center text-sm mt-3">{{ config.app.name }} dengan tim luar biasa kami. Kami terus berusaha memberikan layanan terbaik untuk Anda</div>
         <div class="mx-auto p-4">
           <div class="teams grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div v-for="team in teams" :key="team.name" :id="team.name" class="bg-white rounded-lg shadow-3xl py-4 px-9">
-              <img :src="team.image" :alt="team.name" class="w-40" />
+            <div v-for="team in teams" :key="team.name" :id="team.name" class="bg-white rounded-lg shadow-3xl py-4 px-3 w-52 max-w-52">
+              <img :src="team.image" :alt="team.name" class="w-full" :title="team.name" />
               <div class="name text-gray-700 font-bold mt-2 text-center">{{ team.name }}</div>
               <div class="roles flex gap-2 w-fit mx-auto mt-1">
                 <div v-for="role in team.roles" class="text-xs bg-purple-900 text-white px-2 rounded-lg">{{ role }}</div>

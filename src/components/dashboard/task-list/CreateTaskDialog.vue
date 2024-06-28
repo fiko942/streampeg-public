@@ -71,7 +71,7 @@
       :width='500'
       cancelText="Batal"
       okText="Buat"
-      :onCancel="() => this.$emit('closed')"
+      :onCancel="() => emits('closed')"
        :okButtonProps="{ disabled: Object.values(errors).findIndex(x => typeof x === 'string') >= 0 || loading }"
        @ok="createTask()"
     >
