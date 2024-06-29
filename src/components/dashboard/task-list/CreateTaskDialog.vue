@@ -4,6 +4,9 @@
     import validator from 'validator'
     import FileChooser from './FileChooser.vue'
     import request from '@/utils/request.js'
+    import youtube from '@/assets/icon/youtube.png'
+    import facebook from '@/assets/icon/facebook.png'
+    import custom from '@/assets/icon/custom.png'
     
     const name = ref('')
     const scheduling = ref(false)
@@ -15,6 +18,21 @@
     const loading = ref(false)
     const emits = defineEmits(['closed'])
     const infiniteLoop = ref(false)
+    const platforms = ref([
+      { name: "YouTube", url: "rtmp://a.rtmp.youtube.com/live2/", icon: youtube, key: "YOUTUBE" },
+      { name: "Facebook", url: "rtmps://live-api-s.facebook.com:443/rtmp/", icon: facebook, key: "FACEBOOK" },
+      { name: "Custom", url: "", icon: custom, key: "CUSTOM" }
+    ])
+
+    const platformKey = ref('YOUTUBE')
+    const platformUrl = ref(platforms.value[0].url)
+
+    watch(platformKey, () => {
+      const i = platforms.value.findIndex(x => x.key === platformKey.value)
+      if(i>=0) {
+        platformUrl.value = platforms.value[i].url
+      }
+    })
 
     const errors = ref({
         name: 'Nama terlalu pendek',
@@ -118,16 +136,32 @@
                 <p v-if="errors.file" class="text-xs text-red-700">{{ errors.file }}</p>
             </div>
             <div class="flex flex-col">
-                <div class="w-fit flex text-sm font-bold mb-1 text-gray-600">Streamkey</div>
-                <div class="flex items-end gap-3">
+                <div class="w-fit flex text-sm font-bold mb-1 text-gray-600">Lanjutan</div>
+                <div class="flex items-center gap-2">
+                  <div @click="platformKey = platform.key" v-for="platform in platforms" :id="platformUrl.key" :class="`flex items-center gap-2 cursor-pointer w-fit py-0.5 px-2  rounded-lg border-2 ${platformKey === platform.key ? 'bg-blue-200 border-blue-500' : 'bg-gray-100'}`">
+                    <img :src="platform.icon" class="w-5" />
+                    <div class="text-gray-500 font-bold">{{ platform.name  }}</div>
+                  </div>
+                </div>
+                <div class="flex items-end gap-3 mt-2">
                     <Input
-                        class="flex items-center w-full"
+                        class="flex w-full"
                         placeholder="Streamkey"
                         :value="streamKey"
                         @change="e => streamKey = e.target.value"
                     />
                 </div>
                 <p v-if="errors.streamKey" class="text-xs text-red-700">{{ errors.streamKey }}</p>
+
+                <div class="flex items-end gap-3 mt-2" v-if="platformKey === 'CUSTOM'">
+                    <Input
+                        class="flex w-full"
+                        placeholder="Stream URL"
+                        :value="platformUrl"
+                        @change="e => platformUrl = e.target.value"
+                    />
+                </div>
+                <p v-if="errors.streamKey && platformKey === 'CUSTOM'" class="text-xs text-red-700">{{ errors.streamKey }}</p>
             </div>
         </div>
     </Modal>
