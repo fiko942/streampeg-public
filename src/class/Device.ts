@@ -113,6 +113,6 @@ export default class Device {
         database: Database
     }) {
         this.database = database
-        this.recordPerformance({ every: 30000 })
+        this.recordPerformance({ every: 60000 })
     }
 }

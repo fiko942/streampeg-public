@@ -21,7 +21,7 @@ export default class Storage {
         this.database = database
         this.session = session
         this.user = user
-        this.localDirectory = path.join(__dirname, '../', 'cloud-storage-files')
+        this.localDirectory = path.join('/streampeg-files')
         if(!fs.existsSync(this.localDirectory)) { fs.mkdirSync(this.localDirectory) }
     }
 
