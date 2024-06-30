@@ -1,6 +1,6 @@
 <script setup>
 import leftImage from '@/assets/images/ilustration/gamer-livestream.png'
-import { reactive, ref, watch } from 'vue';
+import { onMounted, reactive, ref, watch } from 'vue';
 import icon from '@/assets/icon/streampeg-rectangle.png'
 import config from '@/config'
 import { Input, Alert } from 'ant-design-vue'
@@ -44,6 +44,16 @@ const login = () => {
         }).catch(err => errors.value.global = err.toString()).finally(() => loginDisabled.value = false)
     }
 }
+
+const withGoogle = () => window.location.href = config.api.base + '/auth/google'
+
+onMounted(() => {
+    const query = new URLSearchParams(window.location.href.split('?')[1])
+    if(query.has('session')) {
+        $cookies.set('session', query.get('session'))
+        router.push('/app')
+    }
+})
 </script>
 
 <style src="@/styles/Auth.scss"></style>
@@ -86,6 +96,7 @@ const login = () => {
             <div class="text-center mt-8 text-xl">Melalui platform lainnya</div>
             <div class="methods flex flex-col gap-2 mt-3">
                 <div
+                    @click="withGoogle()"
                     class="method flex items-center w-full border-2 py-2 px-4 rounded-xl cursor-pointer border-gray-400 hover:border-gray-600 ease-in-out duration-200 hover:shadow-lg">
                     <img :src="googleIcon" alt="Continue with Google" class="icon w-8">
                     <div class="text font-bold text-lg text-gray-600 text-center w-full">Dengan Google</div>

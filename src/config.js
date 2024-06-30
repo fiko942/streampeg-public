@@ -3,7 +3,7 @@ export default {
         name: "StreamPEG"
     },
     api: {
-        // base: "http://localhost:3012",
-        base: "https://streampeg.com"
+        base: "http://localhost:3012",
+        // base: "https://streampeg.com"
     }
 }

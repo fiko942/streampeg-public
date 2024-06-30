@@ -46,6 +46,8 @@ const register = () => {
         .finally(() => loginDisabled.value = false)
     }
 }
+
+const withGoogle = () => window.location.href =  config.api.base + '/auth/google'
 </script>
 
 <style src="@/styles/Auth.scss"></style>
@@ -105,6 +107,7 @@ const register = () => {
             <div class="text-center mt-8 text-xl">Melalui platform lainnya</div>
             <div class="methods flex flex-col gap-2 mt-3">
                 <div
+                    @click="withGoogle()"
                     class="method flex items-center w-full border-2 py-2 px-4 rounded-xl cursor-pointer border-gray-400 hover:border-gray-600 ease-in-out duration-200 hover:shadow-lg">
                     <img :src="googleIcon" alt="Continue with Google" class="icon w-8">
                     <div class="text font-bold text-lg text-gray-600 text-center w-full">Dengan Google</div>

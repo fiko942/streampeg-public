@@ -100,12 +100,6 @@ const features = ref([
     icon: mdiFolderPlay
   }
 ])
-const platforms = ref([
-  {
-    name: "YouTube",
-    image: youtube
-  }
-])
 </script>
 
 <style lang="sass" src="@/styles/Home.scss"></style>
