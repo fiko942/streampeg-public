@@ -112,6 +112,7 @@ export default class Server {
         app.get('/task/getTotalDecimalTodayStat', (req,res) => controller.task.getTotalDecimalTodayStat(req, res, this.task))
         app.get('/auth/google', (req, res) => controller.auth.google(req, res, this.auth))
         app.get('/auth/g-callback', (req, res) => controller.auth.googleCallback(req, res, this.auth))
+        app.get('/balance/get', (req, res) => controller.balance.get(req, res, this.balance, this.session))
 
         app.get('*', (req, res) => this.renderFrontend(req, res))
     }
