@@ -7,6 +7,7 @@
     import request from '@/utils/request.js'
     import cookies from 'vue-cookies'
     import Profile from './Profile.vue'
+    import Balance from './Balance.vue'
 
     const registredValidate = () => {
       request('/session/isValid', 'POST', {
@@ -47,6 +48,7 @@
                 </router-link>
             </div>
             <div class="right flex items-center w-fit ml-auto mr-0 gap-3">
+                <Balance />
                 <Profile  />
             </div>
         </div>
