@@ -3,10 +3,14 @@ import {Socket} from "socket.io";
 export default {};
 
 declare global {
+  type TaskPlatformKeys = "YOUTUBE" | "FACEBOOK" | "CUSTOM"
+
   interface TaskItem {
     id: number;
     alias: string;
     name: string;
+    platformKey: TaskPlatformKeys,
+    platformUrl: string,
     schedule: {
       enabled: boolean;
       time: number | null;
@@ -31,6 +35,7 @@ declare global {
     };
     currentLiveFile: string | null;
     currentLiveIndex: number;
+    infiniteLoop: boolean;
   }
 
   interface TaskConnection {

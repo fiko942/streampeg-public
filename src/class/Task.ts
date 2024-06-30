@@ -10,6 +10,7 @@ import * as os from 'os'
 import Balance from './Balance'
 import ping from 'ping'
 import User from './User'
+import validator from 'validator'
 
 export default class Task {
     private database: Database
@@ -203,7 +204,7 @@ export default class Task {
     public async detail(alias: string): Promise<TaskItem> {
         const res: any = await this.database.task.findOne({ where: { alias } })
         if(!res) { throw new Error('Task was not found with alias: ' + alias) }
-        const taskItem = {
+        const taskItem: TaskItem = {
             id: res.id,
             alias: res.alias,
             name: res.name,
@@ -230,20 +231,32 @@ export default class Task {
                 id: res.userId,
             },
             currentLiveFile: res.currentLiveFile,
-            currentLiveIndex: res.currentLiveIndex
+            currentLiveIndex: res.currentLiveIndex,
+            infiniteLoop: res.infiniteLoop,
+            platformKey: res.platformKey,
+            platformUrl: res.platformUrl
         }
         return taskItem
     }
 
-    public async create({ name, session, schedule, shuffleFile, aliases, streamKey, infiniteLoop }: {
+    public async create({ name, session, schedule, shuffleFile, aliases, streamKey, infiniteLoop, platformKey, platformUrl }: {
         name: string,
         session: string,
         schedule: number | null,
         shuffleFile: boolean,
         aliases: string[],
         streamKey: string,
-        infiniteLoop: boolean
+        infiniteLoop: boolean,
+        platformUrl: string,
+        platformKey: TaskPlatformKeys
     }): Promise<void> {
+
+        platformUrl = platformUrl.trim().split('?')[0]
+        if(!validator.isURL(platformUrl, { protocols: ['rtmp', 'rtmps'] })) { throw new Error('Invalid platform url') }
+        if(!platformUrl.endsWith('/')) {
+            platformUrl+= '/'
+        }
+
         const taskAlias = uuidv4()
         const now = moment().tz('Asia/Jakarta')
         const sessionDetail = await this.session.detail(session)
@@ -266,7 +279,9 @@ export default class Task {
             userEmail: sessionDetail.email,
             currentLiveFile: null,
             currentLiveIndex: 0,
-            infiniteLoop
+            infiniteLoop,
+            platformKey,
+            platformUrl
         })
         const detail = await this.detail(taskAlias)
         const connections = this.connections.filter(x => x.user.id === detail.user.id && x.user.email === detail.user.email)
@@ -292,7 +307,7 @@ export default class Task {
         const maxBufferSize = 2
 
         const task = await this.detail(alias)
-        const streamUrl = `rtmp://a.rtmp.youtube.com/live2/${task.streamKey}`
+        const streamUrl = `${task.platformUrl}${task.streamKey}`
         const filePath = await this.storage.absPath(file)
         const args: string[] = [
             '-re',

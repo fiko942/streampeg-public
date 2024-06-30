@@ -160,7 +160,9 @@ export default class Database {
             userEmail: DataTypes.STRING,
             currentLiveFile: DataTypes.STRING,
             currentLiveIndex: DataTypes.INTEGER,
-            infiniteLoop: DataTypes.BOOLEAN
+            infiniteLoop: DataTypes.BOOLEAN,
+            platformUrl: DataTypes.STRING,
+            platformKey: DataTypes.STRING
         })
 
         this.balanceHistory = this.sequelize.define('balanceHistory', {
