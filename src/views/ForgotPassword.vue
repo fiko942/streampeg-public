@@ -12,6 +12,14 @@ import validator from 'validator'
 import request from '@/utils/request';
 import AuthenticatedRedirector from '@/components/AuthenticatedRedirector.vue'
 import pinkCheckCircle from '@/assets/images/ilustration/pink-check-circle.png'
+import { useHead } from 'unhead'
+
+useHead({
+    meta: [
+        { name: 'description', content: 'Atur ulang kata sandi Anda di StreamPEG. Solusi streaming berbasis cloud yang mendukung YouTube, Facebook, Instagram, Shopee, Twitch, TikTok, Twitter, dan LinkedIn. Ikuti langkah-langkah mudah untuk memulihkan akses ke akun Anda.' },
+        { name: 'keywords', content: 'StreamPEG lupa password, atur ulang kata sandi StreamPEG, pemulihan kata sandi StreamPEG, reset password, streaming berbasis cloud, YouTube streaming, Facebook streaming, Instagram streaming, Shopee streaming, Twitch streaming, TikTok streaming, Twitter streaming, LinkedIn streaming, pemulihan akun' }
+    ],
+})
 
 const email = ref('')
 const password = ref('')

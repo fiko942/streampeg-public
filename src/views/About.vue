@@ -2,6 +2,14 @@
 import MainHeaderVue from "../components/MainHeader.vue";
 import config from '@/config'
 import Footer from '@/components/Footer.vue'
+import { useHead } from 'unhead'
+
+useHead({
+    meta: [
+        { name: 'description', content: 'Pelajari lebih lanjut tentang StreamPEG, solusi streaming berbasis cloud yang mendukung YouTube, Facebook, Instagram, Shopee, Twitch, TikTok, Twitter, dan LinkedIn. Temukan bagaimana kami membantu kreator konten untuk menjangkau audiens mereka di berbagai platform.' },
+        { name: 'keywords', content: 'Tentang StreamPEG, StreamPEG, solusi streaming, streaming berbasis cloud, YouTube streaming, Facebook streaming, Instagram streaming, Shopee streaming, Twitch streaming, TikTok streaming, Twitter streaming, LinkedIn streaming, distribusi konten, kreator konten, multi-platform streaming' }
+    ],
+})
 </script>
 
 <template>

@@ -13,6 +13,14 @@ import validator from 'validator'
 import request from '@/utils/request';
 import emailIlustration from '@/assets/images/ilustration/email.png'
 import AuthenticatedRedirector from '@/components/AuthenticatedRedirector.vue'
+import { useHead } from 'unhead'
+
+useHead({
+    meta: [
+        { name: 'description', content: 'Bergabunglah dengan StreamPEG dan mulai streaming ke berbagai platform seperti YouTube, Facebook, Instagram, Shopee, Twitch, TikTok, Twitter, dan LinkedIn. Daftar sekarang untuk mendapatkan akses ke solusi streaming berbasis cloud yang mudah digunakan dan efisien.' },
+        { name: 'keywords', content: 'Sign Up StreamPEG, daftar StreamPEG, bergabung dengan StreamPEG, solusi streaming berbasis cloud, YouTube streaming, Facebook streaming, Instagram streaming, Shopee streaming, Twitch streaming, TikTok streaming, Twitter streaming, LinkedIn streaming, daftar gratis, mulai streaming' }
+    ],
+})
 
 const email = ref('')
 const password = ref('')

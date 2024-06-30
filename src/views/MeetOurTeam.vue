@@ -12,6 +12,14 @@
     mdiLinkedin
   } from '@mdi/js'
   import Icon from '@jamescoyle/vue-icon'
+  import { useHead } from 'unhead'
+
+  useHead({
+      meta: [
+          { name: 'description', content: 'Temui tim luar biasa di balik StreamPEG, solusi streaming berbasis cloud yang mendukung YouTube, Facebook, Instagram, Shopee, Twitch, TikTok, Twitter, dan LinkedIn. Kenali para profesional yang berdedikasi untuk memberikan layanan terbaik bagi Anda.' },
+          { name: 'keywords', content: 'Meet Our Team StreamPEG, tim StreamPEG, solusi streaming berbasis cloud, YouTube streaming, Facebook streaming, Instagram streaming, Shopee streaming, Twitch streaming, TikTok streaming, Twitter streaming, LinkedIn streaming, profesional streaming, tim ahli, tentang kami StreamPEG' }
+      ],
+  })
 
   const teams = ref([
     {

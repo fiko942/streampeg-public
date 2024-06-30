@@ -8,6 +8,14 @@ import {
   CollapsePanel,
   Space
 } from 'ant-design-vue'
+import { useHead } from 'unhead'
+
+useHead({
+    meta: [
+        { name: 'description', content: 'Temukan jawaban untuk pertanyaan umum tentang StreamPEG, solusi streaming berbasis cloud yang mendukung YouTube, Facebook, Instagram, Shopee, Twitch, TikTok, Twitter, dan LinkedIn. Pelajari cara menggunakan platform kami dan manfaat yang ditawarkan.' },
+        { name: 'keywords', content: 'StreamPEG FAQ, pertanyaan umum StreamPEG, solusi streaming, streaming berbasis cloud, YouTube streaming, Facebook streaming, Instagram streaming, Shopee streaming, Twitch streaming, TikTok streaming, Twitter streaming, LinkedIn streaming, cara menggunakan StreamPEG, manfaat StreamPEG, bantuan streaming' }
+    ],
+})
 
 const items = ref([
   {

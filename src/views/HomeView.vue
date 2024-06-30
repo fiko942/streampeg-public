@@ -29,6 +29,14 @@ import {
   mdiFolderPlay
 } from '@mdi/js'
 
+import { useHead } from 'unhead'
+useHead({
+    meta: [
+        { name: 'description', content: 'StreamPEG adalah solusi streaming berbasis cloud yang mendukung YouTube, Facebook, Instagram, Shopee, Twitch, TikTok, Twitter, dan LinkedIn. Mulai streaming dengan mudah dan efisien untuk menjangkau audiens Anda di berbagai platform.' },
+        { name: 'keywords', content: 'StreamPEG, streaming berbasis cloud, YouTube streaming, Facebook streaming, Instagram streaming, Shopee streaming, Twitch streaming, TikTok streaming, Twitter streaming, LinkedIn streaming, multi-platform streaming, streaming efisien, streaming mudah, solusi streaming, distribusi konten' }
+    ],
+})
+
 const superiorities = ref([
   {
     title: "<div class='text-red-500'>Mudah dan Cepat</div>",

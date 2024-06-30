@@ -11,6 +11,9 @@ import App from './App.vue'
 import router from './router'
 import VueCookies from 'vue-cookies'
 import VueSocketIO from 'vue-socket.io'
+import { createHead } from 'unhead'
+
+createHead()
 
 const app = createApp(App)
 app.use(createPinia())

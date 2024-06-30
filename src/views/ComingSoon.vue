@@ -3,6 +3,14 @@
   import Footer from '@/components/Footer.vue'
   import config from '@/config'
   import logo from '@/assets/icon/streampeg-rectangle.png'
+  import { useHead } from 'unhead'
+
+  useHead({
+      meta: [
+          { name: 'description', content: 'StreamPEG segera hadir! Solusi streaming berbasis cloud yang mendukung YouTube, Facebook, Instagram, Shopee, Twitch, TikTok, Twitter, dan LinkedIn. Tetap terhubung untuk pembaruan dan peluncuran resmi.' },
+          { name: 'keywords', content: 'StreamPEG coming soon, segera hadir StreamPEG, solusi streaming berbasis cloud, YouTube streaming, Facebook streaming, Instagram streaming, Shopee streaming, Twitch streaming, TikTok streaming, Twitter streaming, LinkedIn streaming, peluncuran StreamPEG, pembaruan StreamPEG' }
+      ],
+  })
 </script>
 
 <template>

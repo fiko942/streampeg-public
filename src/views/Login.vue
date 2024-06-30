@@ -13,6 +13,13 @@ import validator from 'validator'
 import request from '@/utils/request';
 import AuthenticatedRedirector from '@/components/AuthenticatedRedirector.vue'
 import { useRouter } from 'vue-router'
+import { useHead } from 'unhead'
+useHead({
+    meta: [
+        { name: 'description', content: 'Login ke StreamPEG untuk memulai streaming ke berbagai platform seperti YouTube, Facebook, Instagram, Shopee, Twitch, TikTok, Twitter, dan LinkedIn.' },
+        { name: 'keywords', content: 'StreamPEG, login StreamPEG, streaming login, streaming platform login, YouTube streaming, Facebook streaming, Instagram streaming, Shopee streaming, Twitch streaming, TikTok streaming, Twitter streaming, LinkedIn streaming' }
+    ],
+})
 
 const email = ref('')
 const password = ref('')
