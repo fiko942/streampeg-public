@@ -304,7 +304,7 @@ export default class Task {
     }
 
     private async taskCore(alias: string, file: string, onPid: any = () => {}): Promise<void> {
-        const maxBufferSize = 2
+        const maxBufferSize = 2000
 
         const task = await this.detail(alias)
         const streamUrl = `${task.platformUrl}${task.streamKey}`

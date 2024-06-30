@@ -7,6 +7,9 @@ import { v4 as uuidv4 } from 'uuid'
 import Email from "./Email";
 import Storage from "./Storage";
 import Balance from './Balance'
+import { Response } from "express";
+import queryString from 'query-string'
+import fetch from 'node-fetch'
 
 export default class Auth {
     private database: Database
@@ -33,6 +36,71 @@ export default class Auth {
         this.email = email
         this.encryption = encryption
         this.balance = balance
+    }
+
+    public async googleCallback(code: string): Promise<string> {
+        const tokenParams = {
+            code,
+            client_id: process.env.GOOGLE_OAUTH_CLIENTID,
+            client_secret: process.env.GOOGLE_OAUTH_SECRET,
+            redirect_uri: `${process.env.BACKEND_URL}/auth/g-callback`,
+            grant_type: 'authorization_code'
+        }
+        const response = await fetch('https://oauth2.googleapis.com/token', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: queryString.stringify(tokenParams),
+        });
+        const data: any = await response.json()
+        const accessToken = data.access_token
+
+        const userInfoResponse = await fetch('https://www.googleapis.com/oauth2/v1/userinfo?alt=json', {
+            headers: {
+                Authorization: `Bearer ${accessToken}`,
+            },
+        });
+      
+        const userInfo: any = await userInfoResponse.json();
+        const { email, name } = userInfo;
+        const exists = await this.user.exists(email, 'email')
+        if(!exists) {
+            const now = moment().tz('Asia/Jakarta')
+            await this.database.user.create({
+                name,
+                email,
+                emailVerified: true,
+                banned: false,
+                created: now.unix(),
+                password: null,
+                alias: null,
+                ip: null,
+                balance: 0,
+                isDeveloper: false
+            })
+            const detail = await this.user.detail(email, 'email')
+            await this.balance.put({email, id: parseInt(detail.id), amount: 15000, 
+                title: "",
+                description: "",
+                type: 'topup'
+            })
+            await this.storage.setLimit(parseInt(detail.id), 150)
+        }
+        const session = await this.session.generate(email)
+        return session
+    }
+
+    public async google(res: Response): Promise<void> {
+        const scopes = ['profile', 'email']
+        const queryParams = queryString.stringify({
+            client_id: process.env.GOOGLE_OAUTH_CLIENTID,
+            redirect_uri: `${process.env.BACKEND_URL}/auth/g-callback`,
+            response_type: 'code',
+            scope: scopes.join(' ')
+        })
+        const authUrl = `https://accounts.google.com/o/oauth2/auth?${queryParams}`;
+        res.redirect(authUrl)
     }
 
     async login(email: string, password: string): Promise<string> {
@@ -103,10 +171,9 @@ export default class Auth {
                 title: "Bonus pendaftaran",
                 description: "Bonus pendaftaran, karena terdeteksi bukan spam ataupun bot, silahkan gunakan saldo ini untuk melakukan trial / demo dengan sebaik baiknya"
             })
-            console.log('balance has been put')
         }
     }
-    
+
     public async forgotPassword(email: string): Promise<void> {
         email = email.toLowerCase().trim()
         // Cek apakah terdaftar
