@@ -7,6 +7,9 @@
     import { io } from 'socket.io-client'
     import cookies from 'vue-cookies'
     import Icon from '@jamescoyle/vue-icon'
+    import youtube from '@/assets/icon/youtube.png'
+    import facebook from '@/assets/icon/facebook.png'
+    import custom from '@/assets/icon/custom.png'
     import {
       mdiInformationOutline,
       mdiServerNetworkOutline,
@@ -43,7 +46,6 @@
 
       socket.on('all-items', _tasks => {
         tasks.value = _tasks
-        console.log(_tasks)
       })
 
       socket.on('new-task', task => tasks.value = [task, ...tasks.value])
@@ -84,6 +86,16 @@
         }).catch(err => {
           message.error(err.message ? err.message : err)
         })
+      }
+    }
+
+    const getPlatformIcon = key => {
+      if(key === 'FACEBOOK') {
+        return facebook
+      } else if(key === 'YOUTUBE') {
+        return youtube
+      } else {
+        return custom
       }
     }
 </script>
@@ -138,19 +150,28 @@
               <li>
                 <div class="flex items-center gap-1 text-sm">
                   <div class="name text-gray-500">Acak: </div>
-                  <div class="value text-gray-800">{{ task.file.shuffle ? 'Ya' : 'Tidak' }}</div>
+                  <div :class="`value text-${task.file.shuffle ? `green` : 'red'}-800 bg-${task.file.shuffle ? `green` : 'red'}-200 font-bold px-2 rounded-lg`">{{ task.file.shuffle ? 'Ya' : 'Tidak' }}</div>
                 </div>
               </li>
               <li>
                 <div class="flex items-center gap-1 text-sm">
-                  <div class="name text-gray-500">Ulangi: </div>
-                  <div class="value text-gray-800">{{ task.file.repeat > 1 ? task.file.repeat + 'x' : 'Tidak' }}</div>
+                  <div class="name text-gray-500">Infinite Loop: </div>
+                  <div :class="`value text-${task.infiniteLoop ? `green` : 'red'}-800 bg-${task.infiniteLoop ? `green` : 'red'}-200 font-bold px-2 rounded-lg`">{{ task.infiniteLoop ? 'Ya' : 'Tidak' }}</div>
                 </div>
               </li>
               <li>
                 <div class="flex items-center gap-1 text-sm">
                   <div class="name text-gray-500 whitespace-nowrap">Stream Key: </div>
                   <div class="value text-gray-800 max-w-72 text-ellipsis whitespace-nowrap overflow-hidden">{{ task.streamKey }}</div>
+                </div>
+              </li>
+              <li>
+                <div class="flex items-center gap-1 text-sm">
+                  <div class="name text-gray-500 whitespace-nowrap">Platform: </div>
+                  <div class="value text-gray-800 max-w-72 text-ellipsis whitespace-nowrap gap-1 overflow-hidden flex items-center">
+                    <img :src="getPlatformIcon(task.platformKey)" class="w-4" />
+                    <div v-if="task.platformKey === 'CUSTOM'" class="font-bold text-gray-600 whitespace-nowrap max-w-full overflow-hidden text-ellipsis">{{ task.platformUrl }}</div>
+                  </div>
                 </div>
               </li>
               <li>

@@ -34,11 +34,22 @@
       }
     })
 
+    watch([platformKey, platformUrl, streamKey], () => {
+      const valid = validator.isURL(platformUrl.value, { protocols: ['rtmp', 'rtmps'] })
+      errors.value.streamUrl = valid ? null : 'Url tidak valid'
+    })
+    
+    watch(platformKey, () => {
+      const item = platforms.value.find(x => x.key === platformKey.value)
+      platformUrl.value = item.url
+    })
+
     const errors = ref({
         name: 'Nama terlalu pendek',
         schedule: null,
         file: 'Pilih file terlebih dahulu',
-        streamKey: 'Wajib diisi'
+        streamKey: 'Wajib diisi',
+        streamUrl: null
     })
 
     watch(streamKey, () => {
@@ -71,7 +82,9 @@
         shuffleFile: shuffleFile.value,
         aliases: files.value,
         streamKey: streamKey.value,
-        infiniteLoop: infiniteLoop.value
+        infiniteLoop: infiniteLoop.value,
+        platformKey: platformKey.value,
+        platformUrl: platformUrl.value
       }).then(() => {
         emits('closed')
       }).catch(err => {
@@ -138,7 +151,9 @@
             <div class="flex flex-col">
                 <div class="w-fit flex text-sm font-bold mb-1 text-gray-600">Lanjutan</div>
                 <div class="flex items-center gap-2">
-                  <div @click="platformKey = platform.key" v-for="platform in platforms" :id="platformUrl.key" :class="`flex items-center gap-2 cursor-pointer w-fit py-0.5 px-2  rounded-lg border-2 ${platformKey === platform.key ? 'bg-blue-200 border-blue-500' : 'bg-gray-100'}`">
+                  <div @click="() => {
+                    platformKey = platform.key
+                  }" v-for="platform in platforms" :id="platformUrl.key" :class="`flex items-center gap-2 cursor-pointer w-fit py-0.5 px-2  rounded-lg border-2 ${platformKey === platform.key ? 'bg-blue-200 border-blue-500' : 'bg-gray-100'}`">
                     <img :src="platform.icon" class="w-5" />
                     <div class="text-gray-500 font-bold">{{ platform.name  }}</div>
                   </div>
@@ -146,7 +161,7 @@
                 <div class="flex items-end gap-3 mt-2">
                     <Input
                         class="flex w-full"
-                        placeholder="Streamkey"
+                        placeholder="Stream Key"
                         :value="streamKey"
                         @change="e => streamKey = e.target.value"
                     />
@@ -161,7 +176,7 @@
                         @change="e => platformUrl = e.target.value"
                     />
                 </div>
-                <p v-if="errors.streamKey && platformKey === 'CUSTOM'" class="text-xs text-red-700">{{ errors.streamKey }}</p>
+                <p v-if="errors.streamUrl" class="text-xs text-red-700">{{ errors.streamUrl }}</p>
             </div>
         </div>
     </Modal>
