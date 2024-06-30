@@ -100,6 +100,12 @@ const router = createRouter({
       path: "/meet-our-team",
       meta: { title: "Temui Tim Kami" },
       component: () => import('../views/MeetOurTeam.vue')
+    },
+    { 
+      name: "Not Found",
+      path: "/:pathMatch(.*)*",
+      meta: { title: "Halaman Tidak Ditemukan" },
+      component: () => import('../views/NotFound.vue')
     }
   ]
 })
