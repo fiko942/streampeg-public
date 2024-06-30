@@ -11,6 +11,13 @@ import videoIntegration from '@/assets/images/ilustration/video-integration.png'
 import scheduling from '@/assets/images/ilustration/scheduling.png'
 import cloudService from '@/assets/images/ilustration/cloud-service.png'
 import youtube from '@/assets/icon/company/youtube.svg'
+import instagram from '@/assets/icon/company/instagram.png'
+import linkedin from '@/assets/icon/company/linkedin.png'
+import shopee from '@/assets/icon/company/shopee.png'
+import tiktok from '@/assets/icon/company/tiktok.png'
+import twitch from '@/assets/icon/company/twitch.png'
+import twitter from '@/assets/icon/company/twitter.png'
+import facebook from '@/assets/icon/facebook.png'
 import { ref } from "vue";
 import icon from '@/assets/icon/streampeg-rectangle.png'
 import SvgIcon from '@jamescoyle/vue-icon'
@@ -25,7 +32,7 @@ import {
 const superiorities = ref([
   {
     title: "<div class='text-red-500'>Mudah dan Cepat</div>",
-    description: "Unggah file video Anda dan langsung siarkan ke YouTube dengan hanya beberapa klik.",
+    description: "Unggah file video Anda dan langsung siarkan ke YouTube, Facebook, Instagram, Shopee, Twitch, Tiktok, Twitter, ataupun LinkedIn dengan hanya beberapa klik.",
     image: asistantWithLaptop,
     reversed: false
   },
@@ -37,7 +44,7 @@ const superiorities = ref([
   },
   {
     title: "Integrasi YouTube <div class='text-blue-500'>Tanpa Hambatan</div>",
-    description: "StreamPEG terintegrasi langsung dengan YouTube untuk memudahkan distribusi konten Anda.",
+    description: "memudahkan distribusi konten Anda langsung ke berbagai platform seperti YouTube, Facebook, Instagram, Shopee, Twitch, TikTok, Twitter, dan LinkedIn.",
     image: videoIntegration,
     reversed: false
   },
@@ -54,6 +61,17 @@ const superiorities = ref([
     reversed: false
   }
 ])
+
+const supportedPlatforms = [
+  { icon: youtube, name: "YouTube" },
+  { icon: facebook, name: "Facebook" },
+  { icon: instagram, name: "Instagram" },
+  { icon: shopee, name: "Shopee" },
+  { icon: twitch, name: "Twitch" },
+  { icon: tiktok, name: "Tiktok" },
+  { icon: twitter, name: "Twitter" },
+  { icon: linkedin, name: "LinkedIn" }
+]
 
 const features = ref([
   {
@@ -100,7 +118,7 @@ const platforms = ref([
         <div class="flex-main gap-3 first">
           <div class="left">
             <div class="slogan">
-              Gerbang Anda ke Streaming YouTube Tanpa Batas
+              Gerbang Anda Menuju Streaming Tanpa Batas
             </div>
             <div class="subslogan">
               Nikmati streaming tanpa hambatan dengan teknologi cloud mutakhir
@@ -154,9 +172,9 @@ const platforms = ref([
     </div>
     <div class="gogogo small-container flex align-items-center mt-10">
       <div class="left-text w-fit text-black text-3xl w-full bg-red flex gap-2 align-items-center">Go live in <div class="text-red-500 line-through">Minutes</div>Seconds.</div>
-      <div class="icons flex p-2 ml-auto mr-0 align-items-center">
-        <div class="platform" v-for="(platform, i) in platforms" :key="i">
-          <img :src="platform.image" :alt="platform.name" class="platform-image w-12" />
+      <div class="icons flex p-2 ml-auto mr-0 align-items-center gap-0.5">
+        <div class="platform" v-for="(platform, i) in supportedPlatforms" :key="i">
+          <img :src="platform.icon" :alt="platform.name" class="platform-image w-12" :title="platform.name" />
         </div>
       </div>
     </div>
