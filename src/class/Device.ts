@@ -48,7 +48,7 @@ export default class Device {
     }
 
     public async performanceReports(days: number): Promise<DevicePerformanceReport[]> {
-        const start = moment().tz('Asia/Jakarta').subtract(days, 'days').unix()
+        const start = moment().tz('Asia/Jakarta').subtract(3, 'hour').unix()
         const end = moment().tz('Asia/Jakarta').unix()
         const res: any = await this.database.performance.findAll({
             where: {
