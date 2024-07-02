@@ -8,6 +8,7 @@
     import cookies from 'vue-cookies'
     import Profile from './Profile.vue'
     import Balance from './Balance.vue'
+    import ContactFloating from '@/components/ContactFloating.vue'
 
     const registredValidate = () => {
       request('/session/isValid', 'POST', {
@@ -59,4 +60,5 @@
             </div>
         </div>
     </div>
+    <ContactFloating />
 </template>

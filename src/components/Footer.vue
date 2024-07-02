@@ -10,6 +10,7 @@ import {
     mdiWhatsapp,
     mdiEmail
 } from '@mdi/js'
+import ContactFloating from '@/components/ContactFloating.vue'
 
 const contacts = ref([
     {name: "Facebook", icon: mdiFacebook, url: '#'},
@@ -57,4 +58,5 @@ const contacts = ref([
             </div>
         </div>
     </div>
+    <ContactFloating />
 </template>

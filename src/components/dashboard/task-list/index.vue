@@ -203,7 +203,7 @@
             </div>
           </div>
         </div>
-      <button class="bg-blue-600 rounded-3xl p-2 text-white fixed bottom-4 right-4 shadow-3xl hover:bg-blue-500" v-if="tasks.length > 0" @click="createTaskOpen = true">
+      <button class="bg-blue-600 rounded-3xl p-2 text-white fixed bottom-4 right-4 shadow-3xl hover:bg-blue-500 z-20" v-if="tasks.length > 0" @click="createTaskOpen = true">
         <Icon type="mdi" :path="mdiPlus" />
       </button>
     </DashboardContainer>
