@@ -80,12 +80,14 @@ export default class Auth {
                 isDeveloper: false
             })
             const detail = await this.user.detail(email, 'email')
-            await this.balance.put({email, id: parseInt(detail.id), amount: 15000, 
-                title: "",
-                description: "",
-                type: 'topup'
-            })
-            await this.storage.setLimit(parseInt(detail.id), 150)
+            if(email.includes('@gmail.com')) {
+                await this.balance.put({email, id: parseInt(detail.id), amount: 15000, 
+                    title: "Bonus saldo",
+                    description: "Bonus saldo, silahkan dimanfaatkan sebaik baiknya untuk melakukan trial",
+                    type: 'topup'
+                })
+                await this.storage.setLimit(parseInt(detail.id), 150)
+            }
         }
         const session = await this.session.generate(email)
         return session
