@@ -35,7 +35,7 @@
     },
     {
       name: "Rhima Muthiya Qanita",
-      roles: ['Customer Service'],
+      roles: ['CS', 'Designer'],
       contacts: [
         { name: "Email", url: "mailto:rhimamuthiya396@gmail.com", icon: mdiEmailOutline },
       ],
