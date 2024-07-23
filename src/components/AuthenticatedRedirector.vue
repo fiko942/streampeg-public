@@ -18,5 +18,4 @@ const check = () => {
 
 onMounted(check)
 </script>
-
 <template></template>

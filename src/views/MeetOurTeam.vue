@@ -5,6 +5,7 @@
   import { ref } from 'vue'
   import wftimage from '@/assets/images/teams/wijifikoteren.png'
   import mutiaImage from '@/assets/images/teams/mutia.png'
+  import rifkiImage from '@/assets/images/teams/rifki.png'
   import {
     mdiFacebook,
     mdiInstagram,
@@ -40,6 +41,14 @@
         { name: "Email", url: "mailto:rhimamuthiya396@gmail.com", icon: mdiEmailOutline },
       ],
       image: mutiaImage
+    },
+    {
+      name: "Muchammad Rifqi Dzaki Arrafi",
+      roles: ['Online Marketer'],
+      contacts: [
+        { name: "Instagram", icon: mdiInstagram, url: "https://www.instagram.com/rifkizakiar" },
+      ],
+      image: rifkiImage 
     }
   ])
 </script>

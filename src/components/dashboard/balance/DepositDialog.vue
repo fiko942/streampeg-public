@@ -19,7 +19,7 @@
   const loading = ref(false)
   const error = ref(null)
   const transactions = ref([])
-  const midtransClientKey = ref('SB-Mid-client-Zt1CB0lDAfbuseH0')
+  const midtransClientKey = ref('Mid-client--D1CkA4NJpEV_trY')
   const midtransScript = ref(null)
 
   watch(amount, () => {

@@ -13,9 +13,9 @@ import {
 import ContactFloating from '@/components/ContactFloating.vue'
 
 const contacts = ref([
-    {name: "Facebook", icon: mdiFacebook, url: '#'},
-    {name: "WhatsApp", icon: mdiWhatsapp, url: '#'},
-    {name: "Email", icon: mdiEmail, url: '#'}   
+    {name: "Facebook", icon: mdiFacebook, url: 'https://web.facebook.com/StreamPEG/'},
+    {name: "WhatsApp", icon: mdiWhatsapp, url: 'https://wa.me/6281255444932'},
+    {name: "Email", icon: mdiEmail, url: 'mailto:tobellord@gmail.com'}   
 ])
 </script>
 <template>
