@@ -250,7 +250,6 @@ export default class Task {
         platformUrl: string,
         platformKey: TaskPlatformKeys
     }): Promise<void> {
-
         platformUrl = platformUrl.trim().split('?')[0]
         if(!validator.isURL(platformUrl, { protocols: ['rtmp', 'rtmps'] })) { throw new Error('Invalid platform url') }
         if(!platformUrl.endsWith('/')) {

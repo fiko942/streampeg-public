@@ -12,12 +12,14 @@ import Storage from "./class/Storage"
 import Task from './class/Task'
 import Balance from './class/Balance'
 import Device from './class/Device'
+import Api from "./class/Api"
 
 const database = new Database()
 const email = new Email()
 const encryption = new Encryption()
 const session = new Session({ database })
 const user = new User({ database, email, session })
+const api = new Api({database, user})
 const storage = new Storage({ database, session, user })
 const balance = new Balance({ database, session, storage })
 const task = new Task({ database, session, storage, balance, user })
@@ -34,6 +36,7 @@ const server = new Server(process.env.SERVER_PORT, {
     storage,
     task,
     balance,
-    device
+    device,
+    api
 })
 server.start()

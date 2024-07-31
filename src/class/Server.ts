@@ -16,6 +16,7 @@ import Balance from './Balance'
 import path from 'path'
 import fs from 'fs'
 import Device from './Device'
+import Api from './Api'
 
 const storage = multer.memoryStorage()
 const upload = multer({
@@ -36,15 +37,17 @@ export default class Server {
     private frontendRootPath: string;
     private frontendIndex: string
     private device: Device
+    private api: Api
     
     constructor(port: number, {
-        auth, session, encryption, user, database, storage, task, balance, device
+        auth, session, encryption, user, database, storage, task, balance, device, api
     }: { 
         auth: Auth,
         session: Session,
         encryption: Encryption,
         task: Task,
         user: User,
+        api: Api,
         database: Database,
         storage: Storage,
         balance: Balance,
@@ -61,6 +64,7 @@ export default class Server {
         this.database = database
         this.storage = storage
         this.task = task
+        this.api = api
         this.frontendRootPath = path.join(__dirname, '../frontend_bundled')
         this.frontendIndex = path.join(this.frontendRootPath, 'index.html')
     }
@@ -113,6 +117,7 @@ export default class Server {
         app.get('/auth/google', (req, res) => controller.auth.google(req, res, this.auth))
         app.get('/auth/g-callback', (req, res) => controller.auth.googleCallback(req, res, this.auth))
         app.get('/balance/get', (req, res) => controller.balance.get(req, res, this.balance, this.session))
+        app.post('/api/create', (req, res) => controller.api.create(req, res, this.session, this.api))
 
         app.get('*', (req, res) => this.renderFrontend(req, res))
     }

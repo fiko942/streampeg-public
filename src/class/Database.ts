@@ -14,6 +14,7 @@ export default class Database {
     public transaction: ModelCtor<Model<any, any>>
     public performance: ModelCtor<Model<any, any>>
     public stats: ModelCtor<Model<any, any>>
+    public apiKeys: ModelCtor<Model<any, any>>
 
     constructor() {  
         this.sequelize = new Sequelize({
@@ -229,6 +230,19 @@ export default class Database {
             decreasedSaldoByTasks: DataTypes.FLOAT
         })
 
+        this.apiKeys = this.sequelize.define('apiKeys', {
+            id: {
+                type: DataTypes.INTEGER,
+                primaryKey: true,
+                autoIncrement: true
+            },
+            userId: DataTypes.INTEGER,
+            secretKey: DataTypes.STRING,
+            created: DataTypes.BIGINT,
+            label: DataTypes.STRING,
+            active: DataTypes.BOOLEAN
+        })
+
         this.init()
     }
 
@@ -244,7 +258,8 @@ export default class Database {
             this.balanceHistory,
             this.transaction,
             this.performance,
-            this.stats
+            this.stats,
+            this.apiKeys
         ]
 
         this.sequelize.sync().then(() => {

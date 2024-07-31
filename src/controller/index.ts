@@ -5,6 +5,7 @@ import task from './task'
 import balance from './balance'
 import user from './user'
 import device from './device'
+import api from "./api";
 
 export default {
     auth,
@@ -13,5 +14,6 @@ export default {
     task,
     balance,
     user,
-    device
+    device,
+    api
 }
