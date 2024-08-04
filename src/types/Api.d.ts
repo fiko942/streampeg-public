@@ -8,6 +8,7 @@ declare global {
         created: number;
         label: string;
         limitPerday: number;
+        stats?: ApiUsageStats
     }
 
     interface ApiUsageStats {

@@ -47,6 +47,14 @@ export default class Api {
         })
     }
 
+    /**
+     * Retrieves a list of API keys for a given user ID, sorted by creation date in descending order.
+     * Each API key object in the list includes the active status, ID, secret key, creation date, label,
+     * daily usage limit, and usage statistics for that API key.
+     *
+     * @param {number} userId - The ID of the user.
+     * @return {Promise<APIList[]>} A promise that resolves to an array of API key objects.
+     */
     public async list(userId: number): Promise<APIList[]> {
         const res: any = await this.database.apiKeys.findAll({
             where: {
@@ -56,14 +64,15 @@ export default class Api {
                 ['created', 'DESC']
             ]
         })
-        return res.map((y: any) => {
+        return res.map(async (y: any) => {
             return {
                 active: y.active,
                 id: y.id,
                 secretKey: y.secretKey,
                 created: y.created,
                 label: y.label,
-                limitPerday: y.limitPerdays
+                limitPerday: y.limitPerdays,
+                stats: await this.getUsageStats(y.secretKey)
             }
         })
     }

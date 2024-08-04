@@ -118,6 +118,7 @@ export default class Server {
         app.get('/auth/g-callback', (req, res) => controller.auth.googleCallback(req, res, this.auth))
         app.get('/balance/get', (req, res) => controller.balance.get(req, res, this.balance, this.session))
         app.post('/api/create', (req, res) => controller.api.create(req, res, this.session, this.api))
+        app.get('/api/list', (req, res) => controller.api.list(req, res, this.api, this.session))
 
         app.get('*', (req, res) => this.renderFrontend(req, res))
     }

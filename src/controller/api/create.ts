@@ -14,7 +14,7 @@ import Api from "../../class/Api";
  */
 export default async function create(req: Request, res: Response, session: Session, api: Api) {
     try {
-        const hash = req.headers['session'] as string
+        const hash = req.headers['x-session'] as string
         const valid = await session.isValid(hash)
         if (!valid) { throw new Error('Invalid session!') }
         const { id } = await session.detail(hash)
