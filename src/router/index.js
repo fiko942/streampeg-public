@@ -101,6 +101,12 @@ const router = createRouter({
       meta: { title: "Temui Tim Kami" },
       component: () => import('../views/MeetOurTeam.vue')
     },
+    {
+      name: "API",
+      path: "/app/api",
+      meta: { title: "API" },
+      component: () => import('../components/dashboard/api/index.vue')
+    },
     { 
       name: "Not Found",
       path: "/:pathMatch(.*)*",

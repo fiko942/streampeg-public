@@ -5,7 +5,8 @@
         mdiViewDashboard ,
         mdiServerNetwork,
         mdiClouds,
-        mdiCash
+        mdiCash,
+        mdiCodeBlockBraces
     } from '@mdi/js'
     import {
         Menu,
@@ -59,6 +60,12 @@
                 <Icon type="mdi" :path="mdiCash " />
               </template>
               Balance
+            </MenuItem>
+            <MenuItem key="/app/api">
+              <template #icon>
+                <Icon type="mdi" :path="mdiCodeBlockBraces " />
+              </template>
+              API
             </MenuItem>
         </Menu>
     </div>
