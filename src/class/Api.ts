@@ -19,10 +19,14 @@ export default class Api {
         this.database = database
         this.maxPerUser = 3
         this.user = user
-        this.headersTokenName = 'X-Auth-Token'
+        this.headersTokenName = 'x-auth-token'
         this.requireAuthUrl = [
             '/api/test'
         ]
+    }
+
+    public async test(): Promise<string> {
+        return 'It Works!'
     }
 
     private currentEpoch(): number {
@@ -161,7 +165,7 @@ export default class Api {
      * @param {string} path - The path of the API call.
      * @return {Promise<void>} A promise that resolves when the history entry is added.
      */
-    private async addHistory(secretKey: string, statusCode: number, headers: any, path: string): Promise<void> {
+    private async addHistory(secretKey: string, statusCode: number, headers: any, path: string, req: Request, alias: string): Promise<void> {
         const res: any = await this.database.apiKeys.findOne({
             where: {
                 secretKey
@@ -179,7 +183,10 @@ export default class Api {
             at: this.currentEpoch(),
             statusCode,
             headers: JSON.stringify(headers),
-            path
+            path,
+            method: req.method,
+            payload: JSON.stringify(req.body),
+            alias
         })
     }
 
@@ -221,7 +228,9 @@ export default class Api {
                     })
                 } else {
                     const secretKey = await this.getSecretKeyById(valid)
-                    await this.addHistory(secretKey, 200, req.headers, path)
+                    const historyAlias = uuidv4()
+                    await this.addHistory(secretKey, 200, req.headers, path, req, historyAlias)
+                    res.setHeader('X-Request-ID', historyAlias)
                     next()
                 }
             } catch (err: any) {
@@ -250,6 +259,7 @@ export default class Api {
                 id
             }
         })
+        await new Promise(r => setTimeout(r, 1000))
     }
 
     /**

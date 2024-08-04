@@ -259,7 +259,10 @@ export default class Database {
             at: DataTypes.BIGINT,
             statusCode: DataTypes.INTEGER,
             headers: DataTypes.TEXT('long'),
-            path: DataTypes.STRING
+            path: DataTypes.STRING,
+            method: DataTypes.STRING,
+            payload: DataTypes.TEXT('long'),
+            alias: DataTypes.STRING
         })
 
         this.init()

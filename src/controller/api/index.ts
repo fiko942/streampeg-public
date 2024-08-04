@@ -2,10 +2,12 @@ import create from "./create";
 import list from "./list";
 import reset from "./reset";
 import setActive from "./setActive";
+import test from "./test";
 
 export default {
     create,
     list,
     reset,
-    setActive
+    setActive,
+    test
 }
