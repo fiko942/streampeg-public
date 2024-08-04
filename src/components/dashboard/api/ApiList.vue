@@ -1,9 +1,10 @@
 <script setup>
-import { defineProps, ref, defineEmits, watch } from "vue";
+import { defineProps, ref, defineEmits, watch, onMounted } from "vue";
 import moment from "moment-timezone";
 import { useClipboard } from "@vueuse/core";
 import resetApiKey from "@/utils/resetApiKey";
-import { message } from "ant-design-vue";
+import { message, Progress, Switch } from "ant-design-vue";
+import setApiActiveState from "@/utils/setApiActiveState";
 
 const hiddenDisplayedSecretKey = "****-****-****-****";
 const props = defineProps(["api"]);
@@ -12,6 +13,12 @@ const { copy, copied } = useClipboard();
 const emit = defineEmits(['refresh'])
 
 const reseting = ref(false);
+const activeLoading = ref(false)
+const percentageUsage = ref(0)
+
+const calculatePercentageUsage = () => {
+  percentageUsage.value = Math.round((props.api.usage / props.api.limit) * 100)
+}
 
 const showHideToggle = () => {
   displayedSecretKey.value === hiddenDisplayedSecretKey
@@ -22,6 +29,7 @@ const showHideToggle = () => {
 watch(props, () => {
     showHideToggle()
     showHideToggle()
+    calculatePercentageUsage()
 })
 
 const reset = () => {
@@ -40,6 +48,23 @@ const reset = () => {
       .finally(() => (reseting.value = false));
   }
 };
+
+const handleActiveChange = (state) => {
+  const id = props.api.id
+  activeLoading.value = true
+  setApiActiveState(id, state)
+  .then(() => {
+    emit('refresh')
+  })
+  .finally(() => {
+    activeLoading.value = false
+  })
+  .catch(err => {
+    message.error(err.message ? err.message : err)
+  })
+}
+
+onMounted(calculatePercentageUsage)
 </script>
 
 <template>
@@ -83,6 +108,15 @@ const reset = () => {
           Reset
         </div>
       </div>
+    </div>
+    <Progress :percent="percentageUsage" :format="() => `${api.stats.usage}/${api.stats.limit} Usage`" 
+        class="w-11/12"
+      />
+    <div class="flex items-center gap-3">
+      <div class="font-bold text-lg text-gray-500">Active: </div>
+      <Switch :checked="api.active" @change="handleActiveChange" 
+        :disabled="activeLoading"
+      />
     </div>
   </div>
 </template>
