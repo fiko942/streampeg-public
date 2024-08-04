@@ -64,17 +64,19 @@ export default class Api {
                 ['created', 'DESC']
             ]
         })
-        return res.map(async (y: any) => {
-            return {
-                active: y.active,
-                id: y.id,
-                secretKey: y.secretKey,
-                created: y.created,
-                label: y.label,
-                limitPerday: y.limitPerdays,
-                stats: await this.getUsageStats(y.secretKey)
-            }
-        })
+        let x: APIList[] = [] 
+        for(const item of res) {
+            x.push({
+                active: item.active,
+                id: item.id,
+                secretKey: item.secretKey,
+                created: item.created,
+                label: item.label,
+                limitPerday: item.limitPerdays,
+                stats: await this.getUsageStats(item.secretKey)
+            })
+        }
+        return x
     }
 
     /**
