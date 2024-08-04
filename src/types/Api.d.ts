@@ -7,5 +7,11 @@ declare global {
         secretKey: string;
         created: number;
         label: string;
+        limitPerday: number;
+    }
+
+    interface ApiUsageStats {
+        usage: number;
+        limit: number;
     }
 }

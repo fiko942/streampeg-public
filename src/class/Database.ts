@@ -15,6 +15,7 @@ export default class Database {
     public performance: ModelCtor<Model<any, any>>
     public stats: ModelCtor<Model<any, any>>
     public apiKeys: ModelCtor<Model<any, any>>
+    public apiCallsHistory: ModelCtor<Model<any, any>>
 
     constructor() {  
         this.sequelize = new Sequelize({
@@ -240,7 +241,25 @@ export default class Database {
             secretKey: DataTypes.STRING,
             created: DataTypes.BIGINT,
             label: DataTypes.STRING,
-            active: DataTypes.BOOLEAN
+            active: DataTypes.BOOLEAN,
+            limitPerdays: {
+                type: DataTypes.BIGINT,
+                defaultValue: 10000
+            }
+        })
+
+        this.apiCallsHistory = this.sequelize.define('apiCallsHistory', {
+            id: {
+                type: DataTypes.INTEGER,
+                primaryKey: true,
+                autoIncrement: true
+            },
+            secretKey: DataTypes.STRING,
+            userId: DataTypes.INTEGER,
+            at: DataTypes.BIGINT,
+            statusCode: DataTypes.INTEGER,
+            headers: DataTypes.TEXT('long'),
+            path: DataTypes.STRING
         })
 
         this.init()
@@ -259,7 +278,8 @@ export default class Database {
             this.transaction,
             this.performance,
             this.stats,
-            this.apiKeys
+            this.apiKeys,
+            this.apiCallsHistory
         ]
 
         this.sequelize.sync().then(() => {

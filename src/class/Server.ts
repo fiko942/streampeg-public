@@ -127,6 +127,7 @@ export default class Server {
         this.app = express()
         this.app.use(cors())
         this.app.use(bodyParser({limit: '4000mb', extended: true})) // post max size 4gb
+        this.app.use(this.api.catchMiddleware.bind(this.api))
 
         const httpServer = createServer(this.app)
         const io = new SocketServer(httpServer, {

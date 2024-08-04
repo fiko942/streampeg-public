@@ -4,7 +4,7 @@
   "description": "streampeg",
   "main": "index.js",
   "scripts": {
-    "start": "bun tsc && node build/main.js"
+    "start": "npx tsc && node build/main.js"
   },
   "keywords": [],
   "author": "",

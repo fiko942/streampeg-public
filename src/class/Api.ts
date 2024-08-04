@@ -2,19 +2,27 @@ import Database from "./Database";
 import { v4 as uuidv4 } from 'uuid'
 import moment from 'moment-timezone'
 import User from './User'
+import { NextFunction, Request, Response } from "express";
+import { Op } from "sequelize";
 
 export default class Api {
     private database: Database
     private maxPerUser: number
     private user: User
+    private headersTokenName: string
+    private requireAuthUrl: string[]
 
-    constructor({database, user}: {
+    constructor({ database, user }: {
         database: Database,
         user: User
     }) {
         this.database = database
         this.maxPerUser = 3
         this.user = user
+        this.headersTokenName = 'X-Auth-Token'
+        this.requireAuthUrl = [
+            '/api/test'
+        ]
     }
 
     private currentEpoch(): number {
@@ -25,10 +33,10 @@ export default class Api {
         label = label.trim()
         // Check if user is inactive
         const banned = await this.user.isBanned(userId)
-        if(banned) { throw new Error('Access denied!') }
+        if (banned) { throw new Error('Access denied!') }
         const items = await this.list(userId)
         const len = items.length
-        if(len >= 3) { throw new Error('Anda sudah tidak dapat menambahkan api key lagi') }
+        if (len >= 3) { throw new Error('Anda sudah tidak dapat menambahkan api key lagi') }
         // Create
         await this.database.apiKeys.create({
             userId,
@@ -54,8 +62,163 @@ export default class Api {
                 id: y.id,
                 secretKey: y.secretKey,
                 created: y.created,
-                label: y.label
+                label: y.label,
+                limitPerday: y.limitPerdays
             }
         })
+    }
+
+    /**
+     * Retrieves the usage statistics for a given secret key.
+     *
+     * @param {string} secretKey - The secret key used to authenticate the API calls.
+     * @return {Promise<ApiUsageStats>} A promise that resolves to an object containing the limit and usage for the given secret key.
+     */
+    private async getUsageStats(secretKey: string): Promise<ApiUsageStats> {
+        const startEpoch = moment().tz('Asia/Jakarta').startOf('days').unix()
+        const endEpoch = moment().tz('Asia/Jakarta').endOf('days').unix()
+        const todayUsage = await this.database.apiCallsHistory.count({
+            where: {
+                at: {
+                    [Op.between]: [startEpoch, endEpoch],
+                },
+                secretKey
+            }
+        })
+        const limitRes: any = await this.database.apiKeys.findOne({
+            where: {
+                secretKey
+            },
+            attributes: ['limitPerdays']
+        })
+        const limit = limitRes.limitPerdays
+        return {
+            limit,
+            usage: todayUsage
+        }
+    }
+
+
+    /**
+     * Checks if the given request is authenticated.
+     *
+     * @param {Request} req - The request object.
+     * @return {Promise<number | false>} A promise that resolves to the ID of the API key if authenticated,
+     * or false if not authenticated. Throws an error if the daily usage limit is reached.
+     */
+    public async isAuthenticatedRequest(req: Request): Promise<number | false> {
+        const token = req.headers[this.headersTokenName]
+        if (typeof token !== 'string') { return false }
+        // Token format: secret_key:timezone:epoch
+        const decoded = Buffer.from(token, 'base64').toString()
+        const pattern = /^[\S]+:\d+$/;
+        if(!pattern.test(decoded)) { throw new Error('Invalid token format') }
+        const [secretKey, epoch] = decoded.split(':')
+        // Cek waktu
+        const cEpoch = this.currentEpoch()
+        const allowedEpoch: number[] = [
+            cEpoch,
+            cEpoch-2,
+            cEpoch-1,
+            cEpoch+1,
+            cEpoch+2
+        ]
+        const tEpoch = parseInt(epoch)
+        if(!allowedEpoch.includes(tEpoch)) { return false }
+        // Cek apakah secret key terdaftar
+        const res: any = await this.database.apiKeys.findOne({
+            where: { secretKey },
+            attributes: ['userId', 'id']
+        })
+        if(!res) { return false }
+        const userId = res.userId
+        const isBanned = await this.user.isBanned(userId)
+        if(isBanned) { return false }
+        const stats = await this.getUsageStats(secretKey)
+        if(stats.usage >= stats.limit) {
+            throw new Error(`You've reached the limit today: ${stats.limit}`)
+        }
+        return res.id
+    }
+
+    /**
+     * Adds a history entry for the given API key, status code, headers, and path.
+     *
+     * @param {string} secretKey - The secret key associated with the API key.
+     * @param {number} statusCode - The status code of the API call.
+     * @param {any} headers - The headers of the API call.
+     * @param {string} path - The path of the API call.
+     * @return {Promise<void>} A promise that resolves when the history entry is added.
+     */
+    private async addHistory(secretKey: string, statusCode: number, headers: any, path: string): Promise<void> {
+        const res: any = await this.database.apiKeys.findOne({
+            where: {
+                secretKey
+            },
+            attributes: ['userId']
+        })
+        if (!res) {
+            console.error('Failed for add history: api key not found')
+            return
+        }
+
+        await this.database.apiCallsHistory.create({
+            secretKey,
+            userId: res.userId,
+            at: this.currentEpoch(),
+            statusCode,
+            headers: JSON.stringify(headers),
+            path
+        })
+    }
+
+    /**
+     * Retrieves the secret key associated with the given ID from the API keys table.
+     *
+     * @param {number} id - The ID of the API key.
+     * @return {Promise<string>} A promise that resolves to the secret key if found, or throws an error if not found.
+     */
+    private async getSecretKeyById(id: number): Promise<string> {
+        const res: any = await this.database.apiKeys.findOne({
+            where: { id },
+            attributes: ['secretKey']
+        })
+        if (!res) { throw new Error('Failed for get secret key by id: API key not found') }
+        return res.secretKey
+    }
+
+    /**
+     * Middleware function to handle authentication for requests.
+     *
+     * @param {Request} req - The request object.
+     * @param {Response} res - The response object.
+     * @param {NextFunction} next - The next function to call in the middleware chain.
+     * @return {Promise<void>} - A promise that resolves when the middleware function is complete.
+     */
+    public async catchMiddleware(req: Request, res: Response, next: NextFunction) {
+        const path = req.path.toLowerCase().split("?")[0].split("#")[0]
+        if (this.requireAuthUrl.includes(path)) {
+            try {
+                // Make sure the token is valid
+                const valid = await this.isAuthenticatedRequest(req)
+                if (valid === false) {
+                    return res.status(401).json({
+                        error: true,
+                        msg: 'Unauthorized',
+                        code: "UNAUTHORIZED",
+                        data: null
+                    })
+                } else {
+                    const secretKey = await this.getSecretKeyById(valid)
+                    await this.addHistory(secretKey, 200, req.headers, path)
+                    next()
+                }
+            } catch (err: any) {
+                res.json({
+                    error: true,
+                    msg: err.message
+                })
+            }
+        } else { next() }
     }
 }
