@@ -120,6 +120,7 @@ export default class Server {
         app.post('/api/create', (req, res) => controller.api.create(req, res, this.session, this.api))
         app.get('/api/list', (req, res) => controller.api.list(req, res, this.api, this.session))
         app.post('/api/reset', (req, res) => controller.api.reset(req, res, this.api, this.session))
+        app.post('/api/set-active', (req, res) => controller.api.setActive(req, res, this.session, this.api))
 
         app.get('*', (req, res) => this.renderFrontend(req, res))
     }

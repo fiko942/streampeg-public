@@ -234,6 +234,25 @@ export default class Api {
     }
 
     /**
+     * Sets the active state of an API key for a given user.
+     *
+     * @param {number} id - The ID of the API key to update.
+     * @param {boolean} state - The new active state for the API key.
+     * @param {number} userId - The ID of the user associated with the API key.
+     * @return {Promise<void>} A promise that resolves when the update is complete.
+     */
+    public async setActive(id: number, state: boolean, userId: number): Promise<void> {
+        await this.database.apiKeys.update({
+            active: state
+        }, {
+            where: {
+                userId,
+                id
+            }
+        })
+    }
+
+    /**
      * Resets the secret key for a given API key ID and user ID.
      *
      * @param {number} id - The ID of the API key to reset.
