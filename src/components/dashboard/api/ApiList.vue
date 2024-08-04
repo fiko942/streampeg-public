@@ -51,6 +51,7 @@ const reset = () => {
 
 const handleActiveChange = (state) => {
   const id = props.api.id
+  console.log({state, id})
   activeLoading.value = true
   setApiActiveState(id, state)
   .then(() => {
@@ -112,12 +113,12 @@ onMounted(calculatePercentageUsage)
     <Progress :percent="percentageUsage" :format="() => `${api.stats.usage}/${api.stats.limit} Usage`" 
         class="w-11/12"
       />
-    <div class="flex items-center gap-3">
-      <div class="font-bold text-lg text-gray-500">Active: </div>
-      <Switch :checked="api.active" @change="handleActiveChange" 
+    <!-- <div class="flex items-center gap-3">
+      <div class="font-bold text-lg text-gray-500">Active: </div> -->
+      <!-- <Switch :checked="api.active" @change="handleActiveChange" 
         :disabled="activeLoading"
-      />
-    </div>
+      /> -->
+    <!-- </div> -->
   </div>
 </template>
 
