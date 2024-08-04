@@ -232,4 +232,24 @@ export default class Api {
             }
         } else { next() }
     }
+
+    /**
+     * Resets the secret key for a given API key ID and user ID.
+     *
+     * @param {number} id - The ID of the API key to reset.
+     * @param {number} userId - The ID of the user associated with the API key.
+     * @return {Promise<string>} A promise that resolves to the new secret key.
+     */
+    public async reset(id: number, userId: number): Promise<string> {
+        const newApiKey = uuidv4()
+        await this.database.apiKeys.update({
+            secretKey: newApiKey,
+        }, {
+            where: {
+                userId,
+                id
+            }
+        })
+        return newApiKey
+    }
 }
