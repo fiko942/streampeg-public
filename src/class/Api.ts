@@ -26,7 +26,8 @@ export default class Api {
         this.headersTokenName = 'x-auth-token'
         this.requireAuthUrl = [
             '/api/test',
-            '/api/taskstats'
+            '/api/taskstats',
+            '/api/balance'
         ]
     }
 
@@ -336,5 +337,21 @@ export default class Api {
             where: { userId, statusKey: 'stopped' }
         })
         return { running, pending, stopped }
+    }
+
+    /**
+     * Retrieves the balance of a user from the database.
+     *
+     * @param {number} userId - The ID of the user.
+     * @return {Promise<number>} A promise that resolves to the user's balance.
+     * @throws {Error} If no row is found for the given user ID.
+     */
+    public async balance(userId: number): Promise<number> {
+        const balance: any = await this.database.user.findOne({
+            where: { id: userId },
+            attributes: ['balance']
+        })
+        if(!balance) { throw new Error('Balance error no row cant be found') }
+        return balance.balance
     }
 }
