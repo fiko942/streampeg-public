@@ -15,4 +15,10 @@ declare global {
         usage: number;
         limit: number;
     }
+
+    interface ApiTaskStats {
+        running: number;
+        pending: number;
+        stopped: number;
+    }
 }

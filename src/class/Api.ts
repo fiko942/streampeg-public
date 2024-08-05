@@ -4,6 +4,7 @@ import moment from 'moment-timezone'
 import User from './User'
 import { NextFunction, Request, Response } from "express";
 import { Op } from "sequelize";
+import Task from './Task'
 
 export default class Api {
     private database: Database
@@ -11,18 +12,40 @@ export default class Api {
     private user: User
     private headersTokenName: string
     private requireAuthUrl: string[]
+    private task: Task
 
-    constructor({ database, user }: {
+    constructor({ database, user, task }: {
         database: Database,
-        user: User
+        user: User,
+        task: Task
     }) {
+        this.task = task
         this.database = database
         this.maxPerUser = 3
         this.user = user
         this.headersTokenName = 'x-auth-token'
         this.requireAuthUrl = [
-            '/api/test'
+            '/api/test',
+            '/api/taskstats'
         ]
+    }
+
+    /**
+     * Retrieves the user ID associated with the request based on the provided token.
+     *
+     * @param {Request} req - The request object containing the token in the headers.
+     * @return {Promise<number>} A promise that resolves to the user ID.
+     */
+    public async getUserIdByReq(req: Request): Promise<number> {
+        const token = req.headers[this.headersTokenName] as string
+        const decoded = Buffer.from(token, 'base64').toString()
+        const secretKey = decoded.split(':')[0]
+        const res: any = await this.database.apiKeys.findOne({
+            where: { secretKey },
+            attributes: ['userId']
+        })
+        if(!res) { throw new Error(`getUserIdByReq error: failed for find the user id`) }
+        return res.userId
     }
 
     public async test(): Promise<string> {
@@ -294,5 +317,24 @@ export default class Api {
             }
         })
         return newApiKey
+    }
+
+    /**
+     * Retrieves the statistics of tasks for a given user.
+     *
+     * @param {number} userId - The ID of the user.
+     * @return {Promise<ApiTaskStats>} A promise that resolves to an object containing the number of running, pending, and stopped tasks for the user.
+     */
+    public async taskStats(userId: number): Promise<ApiTaskStats> {
+        const running = await this.database.task.count({
+            where: { userId, statusKey: 'running' }
+        })
+        const pending = await this.database.task.count({
+            where: { userId, statusKey: 'pending' }
+        })
+        const stopped = await this.database.task.count({
+            where: { userId, statusKey: 'stopped' }
+        })
+        return { running, pending, stopped }
     }
 }
