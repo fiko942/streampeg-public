@@ -77,19 +77,19 @@ export default class Api {
                 created: item.created,
                 label: item.label,
                 limitPerday: item.limitPerdays,
-                stats: await this.getUsageStats(item.secretKey)
+                stats: await this.getUsageStats(item.id)
             })
         }
         return x
     }
 
     /**
-     * Retrieves the usage statistics for a given secret key.
+     * Retrieves the usage statistics for a given secret ID.
      *
-     * @param {string} secretKey - The secret key used to authenticate the API calls.
-     * @return {Promise<ApiUsageStats>} A promise that resolves to an object containing the limit and usage for the given secret key.
+     * @param {number} secretId - The ID of the secret key.
+     * @return {Promise<ApiUsageStats>} A promise that resolves to an object containing the daily usage limit and the usage count for the given secret ID.
      */
-    private async getUsageStats(secretKey: string): Promise<ApiUsageStats> {
+    private async getUsageStats(secretId: number): Promise<ApiUsageStats> {
         const startEpoch = moment().tz('Asia/Jakarta').startOf('days').unix()
         const endEpoch = moment().tz('Asia/Jakarta').endOf('days').unix()
         const todayUsage = await this.database.apiCallsHistory.count({
@@ -97,14 +97,13 @@ export default class Api {
                 at: {
                     [Op.between]: [startEpoch, endEpoch],
                 },
-                secretKey
+                secretId
             }
         })
         const limitRes: any = await this.database.apiKeys.findOne({
             where: {
-                secretKey
+                id: secretId
             },
-            attributes: ['limitPerdays']
         })
         const limit = limitRes.limitPerdays
         return {
@@ -149,7 +148,8 @@ export default class Api {
         const userId = res.userId
         const isBanned = await this.user.isBanned(userId)
         if(isBanned) { return false }
-        const stats = await this.getUsageStats(secretKey)
+        const secretId = await this.getSecretId(secretKey)
+        const stats = await this.getUsageStats(secretId)
         if(stats.usage >= stats.limit) {
             throw new Error(`You've reached the limit today: ${stats.limit}`)
         }
@@ -186,7 +186,8 @@ export default class Api {
             path,
             method: req.method,
             payload: JSON.stringify(req.body),
-            alias
+            alias,
+            secretId: await this.getSecretId(secretKey)
         })
     }
 
@@ -203,6 +204,18 @@ export default class Api {
         })
         if (!res) { throw new Error('Failed for get secret key by id: API key not found') }
         return res.secretKey
+    }
+
+    /**
+     * Retrieves the ID associated with the given secret key from the API keys table.
+     *
+     * @param {string} secretKey - The secret key used to authenticate the API calls.
+     * @return {Promise<number>} A promise that resolves to the ID if found, or throws an error if not found.
+     */
+    public async getSecretId(secretKey: string): Promise<number> {
+        const res: any = await this.database.apiKeys.findOne({ where: { secretKey }, attributes: ['id'] })
+        if(!res) { throw new Error('Secret key was not found!') }
+        return res.id
     }
 
     /**
@@ -229,6 +242,7 @@ export default class Api {
                 } else {
                     const secretKey = await this.getSecretKeyById(valid)
                     const historyAlias = uuidv4()
+                    const id = await this.getSecretId(secretKey)
                     await this.addHistory(secretKey, 200, req.headers, path, req, historyAlias)
                     res.setHeader('X-Request-ID', historyAlias)
                     next()

@@ -29,7 +29,7 @@ export default class Database {
                 return
             },
             pool: {
-                max: 3,
+                max: 10,
                 min: 0,
                 acquire: 30000,
                 idle: 10000
@@ -262,7 +262,8 @@ export default class Database {
             path: DataTypes.STRING,
             method: DataTypes.STRING,
             payload: DataTypes.TEXT('long'),
-            alias: DataTypes.STRING
+            alias: DataTypes.STRING,
+            secretId: DataTypes.INTEGER
         })
 
         this.init()
