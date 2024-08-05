@@ -5,6 +5,8 @@ import User from './User'
 import { NextFunction, Request, Response } from "express";
 import { Op } from "sequelize";
 import Task from './Task'
+import fs from 'fs'
+import Storage from "./Storage";
 
 export default class Api {
     private database: Database
@@ -13,13 +15,16 @@ export default class Api {
     private headersTokenName: string
     private requireAuthUrl: string[]
     private task: Task
+    private storage: Storage
 
-    constructor({ database, user, task }: {
+    constructor({ database, user, task, storage }: {
         database: Database,
         user: User,
-        task: Task
+        task: Task,
+        storage: Storage
     }) {
         this.task = task
+        this.storage = storage
         this.database = database
         this.maxPerUser = 3
         this.user = user
@@ -384,5 +389,39 @@ export default class Api {
             })
         }
         return files
+    }
+
+    /**
+     * Removes a file from the storage.
+     *
+     * @param {string} id - The ID of the file to be removed.
+     * @param {"trash" | "permanent"} type - The type of removal, either "trash" or "permanent".
+     * @return {Promise<void>} A promise that resolves when the file is successfully removed.
+     * @throws {Error} If the file is not found.
+     * @throws {Error} If the file is used by a task and the removal type is "permanent".
+     */
+    public async removeFile(id: string, type: "trash" | "permanent"): Promise<void> {
+        const types: string[] = ['trash', 'permanent']
+        if(!types.includes(type)) { throw new Error('Invalid type argument') }
+        const exists = await this.storage.exists(id)
+        if(!exists) { throw new Error('File not found') }
+        if(type === 'trash') {
+            await this.database.files.update({
+                folder: "trash"
+            }, {
+                where: { alias: id }
+            })
+        } else {
+            // Check file is used by task
+            const taskNamesUsedByFile = await this.storage.usedTasksByFile(id)
+            if(taskNamesUsedByFile.length > 0) { throw new Error(`Failed for delete the file because file is used by task: ${taskNamesUsedByFile.join(', ')}.`) }
+            // Delete file from the storage
+            const localPath = await this.storage.absPath(id)
+            if(fs.existsSync(localPath)) { fs.unlinkSync(localPath) }
+            // Remove row database
+            await this.database.files.destroy({
+                where: { alias: id }
+            })
+        }
     }
 }

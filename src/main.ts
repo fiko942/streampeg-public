@@ -22,7 +22,7 @@ const user = new User({ database, email, session })
 const storage = new Storage({ database, session, user })
 const balance = new Balance({ database, session, storage })
 const task = new Task({ database, session, storage, balance, user })
-const api = new Api({ database, user, task })
+const api = new Api({ database, user, task, storage })
 const device = new Device({ database })
 const auth = new Auth({ database, user, encryption, session, email, storage, balance })
 

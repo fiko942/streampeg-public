@@ -2,6 +2,7 @@ import balance from "./balance";
 import create from "./create";
 import files from "./files";
 import list from "./list";
+import removeFile from "./removeFile";
 import reset from "./reset";
 import setActive from "./setActive";
 import taskStats from "./taskStats";
@@ -15,5 +16,6 @@ export default {
     test,
     taskStats,
     balance,
-    files
+    files,
+    removeFile
 }

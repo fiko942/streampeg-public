@@ -276,6 +276,19 @@ export default class Storage {
         }
     }
 
+    /**
+     * Checks if a file exists in the database.
+     *
+     * @param {string} alias - The alias of the file to check.
+     * @return {Promise<boolean>} True if the file exists, false otherwise.
+     */
+    public async exists(alias: string): Promise<boolean> {
+        const count = await this.database.files.count({
+            where: { alias }
+        })
+        return count > 0
+    }
+
     public async emptyTrash(session: string): Promise<void> {
         const detail = await this.session.detail(session)
         const res: any = await this.database.files.findAll({
@@ -314,5 +327,23 @@ export default class Storage {
             })
         }
         return _
+    }
+
+    /**
+     * Retrieves the names of tasks that are associated with the provided file alias.
+     *
+     * @param {string} fileAlias - The alias of the file to search for in task fileAliases.
+     * @return {Promise<string[]>} An array of task names associated with the provided file alias.
+     */
+    public async usedTasksByFile(fileAlias: string): Promise<string[]> {
+        const tasks: any = await this.database.task.findAll({
+            attributes: ['name', 'fileAliases']
+        })
+        let usedNames: string[] = []
+        for(const task of tasks) {
+            const fileAliases = JSON.parse(task.fileAliases)
+            if(fileAlias.includes(fileAlias)) { usedNames.push(task.name) }
+        }
+        return usedNames
     }
 }
