@@ -33,7 +33,9 @@ export default class Api {
             '/api/test',
             '/api/taskstats',
             '/api/balance',
-            '/api/files'
+            '/api/files',
+            '/api/removefile',
+            '/api/tasks'
         ]
     }
 
@@ -423,5 +425,25 @@ export default class Api {
                 where: { alias: id }
             })
         }
+    }
+
+    /**
+     * Retrieves all tasks associated with a given user ID.
+     *
+     * @param {number} userId - The ID of the user.
+     * @return {Promise<TaskItem[]>} A promise that resolves to an array of TaskItem objects representing the tasks.
+     */
+    public async tasks(userId: number): Promise<TaskItem[]> {
+        const aliasesRes: any = await this.database.task.findAll({
+            where: { userId },
+            attributes: ['alias'],
+            order: [['id', 'DESC']]
+        })
+        const aliases: string[] = aliasesRes.map((x: any) => x.alias)
+        let items: TaskItem[] = []
+        for(const alias of aliases) {
+            items.push(await this.task.detail(alias))
+        }
+        return items
     }
 }
