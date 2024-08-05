@@ -27,7 +27,8 @@ export default class Api {
         this.requireAuthUrl = [
             '/api/test',
             '/api/taskstats',
-            '/api/balance'
+            '/api/balance',
+            '/api/files'
         ]
     }
 
@@ -353,5 +354,35 @@ export default class Api {
         })
         if(!balance) { throw new Error('Balance error no row cant be found') }
         return balance.balance
+    }
+
+    /**
+     * Retrieves files for a given user and formats them.
+     *
+     * @param {number} userId - The ID of the user.
+     * @return {Promise<ApiFile[]>} A promise that resolves to an array of formatted files.
+     */
+    public async files(userId: number): Promise<ApiFile[]> {
+        let files: ApiFile[] = []
+        const res: any = await this.database.files.findAll({
+            where: { userId },
+            order: [['created', 'DESC']]
+        })
+        for(const item of res) {
+            files.push({
+                id: item.alias,
+                name: item.originalName,
+                size: { bytes: item.bytesSize },
+                uploaded: {
+                    epoch: item.created,
+                    timezone: "Asia/Jakarta",
+                    iso: moment(item.created * 1000).tz('Asia/Jakarta').toISOString()
+                },
+                mimeType: item.mimeType,
+                folder: item.folder,
+                publicAccess: item.publicAccess
+            })
+        }
+        return files
     }
 }

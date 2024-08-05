@@ -21,4 +21,14 @@ declare global {
         pending: number;
         stopped: number;
     }
+
+    interface ApiFile {
+        id: string;
+        name: string;
+        size: { bytes: number };
+        uploaded: { epoch: number; timezone: "Asia/Jakarta", iso: string },
+        mimeType: string;
+        folder: string;
+        publicAccess: boolean;
+    }
 }

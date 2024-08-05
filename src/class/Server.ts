@@ -124,6 +124,7 @@ export default class Server {
         app.get('/api/test', (req, res) => controller.api.test(req, res, this.api))
         app.get('/api/taskStats', (req, res) => controller.api.taskStats(req, res, this.api))
         app.get('/api/balance', (req, res) => controller.api.balance(req, res, this.api))
+        app.get('/api/files', (req, res) => controller.api.files(req, res, this.api))
 
         app.get('*', (req, res) => this.renderFrontend(req, res))
     }

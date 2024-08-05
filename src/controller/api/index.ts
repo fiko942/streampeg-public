@@ -1,5 +1,6 @@
 import balance from "./balance";
 import create from "./create";
+import files from "./files";
 import list from "./list";
 import reset from "./reset";
 import setActive from "./setActive";
@@ -13,5 +14,6 @@ export default {
     setActive,
     test,
     taskStats,
-    balance
+    balance,
+    files
 }
