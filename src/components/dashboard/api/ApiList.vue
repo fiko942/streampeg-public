@@ -17,7 +17,7 @@ const activeLoading = ref(false)
 const percentageUsage = ref(0)
 
 const calculatePercentageUsage = () => {
-  percentageUsage.value = Math.round((props.api.usage / props.api.limit) * 100)
+  percentageUsage.value = (props.api.stats.usage / props.api.stats.limit) * 100
 }
 
 const showHideToggle = () => {
