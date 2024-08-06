@@ -28,11 +28,11 @@ export default class Storage {
     public async absPath(alias: string): Promise<string> {
         const res: any = await this.database.files.findOne({ where: { alias: alias } })
         if(!res) { throw new Error('File was not found with alias: ' + alias) }
-        return path.join(
+        return path.resolve(path.join(
             this.localDirectory,
             `${res.userId}_${res.userEmail}`,
             alias
-        )
+        ))
     }
 
     public async uploadFile(file: Express.Multer.File, sessionHash: string): Promise<void> {

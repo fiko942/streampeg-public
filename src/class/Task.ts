@@ -11,6 +11,8 @@ import Balance from './Balance'
 import ping from 'ping'
 import User from './User'
 import validator from 'validator'
+import path from 'path'
+import fs from 'fs'
 
 export default class Task {
     private database: Database
@@ -308,6 +310,7 @@ export default class Task {
         const task = await this.detail(alias)
         const streamUrl = `${task.platformUrl}${task.streamKey}`
         const filePath = await this.storage.absPath(file)
+        console.log(filePath)
         const args: string[] = [
             '-re',
             '-stream_loop', '1',
@@ -322,6 +325,7 @@ export default class Task {
             '-g', '120',
             streamUrl
         ]
+        console.log(args.join(' '))
         const process = spawn('ffmpeg', args, {
             stdio: 'inherit',
             detached: true

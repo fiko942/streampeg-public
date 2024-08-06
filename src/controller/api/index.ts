@@ -1,5 +1,6 @@
 import balance from "./balance";
 import create from "./create";
+import createTask from "./createTask";
 import files from "./files";
 import list from "./list";
 import removeFile from "./removeFile";
@@ -8,6 +9,7 @@ import setActive from "./setActive";
 import tasks from "./tasks";
 import taskStats from "./taskStats";
 import test from "./test";
+import uploadFile from "./uploadFile";
 
 export default {
     create,
@@ -19,5 +21,7 @@ export default {
     balance,
     files,
     removeFile,
-    tasks
+    tasks,
+    createTask,
+    uploadFile
 }

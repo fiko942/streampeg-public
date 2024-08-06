@@ -1,0 +1,18 @@
+const fetch = (...args) => import('node-fetch').then(({default: fetch}) => fetch(...args));
+const moment = require('moment-timezone')
+
+const currentEpoch = () => moment().tz("Asia/Jakarta").unix()
+
+
+!(async() => {
+    const secretKey = 'd603c15a-cae6-4e9e-a0a5-8239d88ed191'
+    const url = 'http://localhost:3012/api/test'
+    const headers = {
+        'x-auth-token': btoa(secretKey + ':' + currentEpoch())
+    }
+    const response = await fetch(url, {
+        headers
+    })
+    const data = await response.json()
+    console.log(i + 1, data)
+})()

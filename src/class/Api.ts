@@ -2,11 +2,12 @@ import Database from "./Database";
 import { v4 as uuidv4 } from 'uuid'
 import moment from 'moment-timezone'
 import User from './User'
-import { NextFunction, Request, Response } from "express";
+import { Express, NextFunction, Request, Response } from "express";
 import { Op } from "sequelize";
 import Task from './Task'
 import fs from 'fs'
 import Storage from "./Storage";
+import validator from 'validator'
 
 export default class Api {
     private database: Database
@@ -445,5 +446,109 @@ export default class Api {
             items.push(await this.task.detail(alias))
         }
         return items
+    }
+
+    /**
+     * Creates a new task with the given parameters.
+     *
+     * @param {Object} params - The parameters for creating the task.
+     * @param {string} params.name - The name of the task.
+     * @param {number | null} params.schedule - The schedule time of the task (in epoch with Asia/Jakarta timezone).
+     * @param {boolean} params.shuffle - Whether to shuffle the files.
+     * @param {boolean} params.infiniteLoop - Whether to loop the files infinitely.
+     * @param {string[]} params.files - The list of file aliases.
+     * @param {string} params.streamKey - The stream key.
+     * @param {string} params.streamUrl - The stream URL.
+     * @param {number} params.userId - The ID of the user.
+     * @param {number} params.repeat - The number of times to repeat the files.
+     * @return {Promise<void>} A promise that resolves when the task is created.
+     * @throws {Error} If the name is empty, files is empty, or a file doesn't exist.
+     * @throws {Error} If the stream URL is not a valid RTMP or RTMPS URL.
+     * @throws {Error} If the stream URL is empty.
+     */
+    public async createTask({name, schedule, shuffle, infiniteLoop, files, streamKey, streamUrl, userId, repeat}: {
+        name: string,
+        schedule: number | null,
+        shuffle: boolean,
+        infiniteLoop: boolean,
+        files: string[],
+        streamKey: string,
+        streamUrl: string,
+        userId: number,
+        repeat: number
+    }): Promise<void> {
+        // Here's the validation
+        name = name.trim()
+        if(!streamUrl.endsWith('/')) {
+            streamUrl+= '/'
+        }
+        if(typeof repeat !== 'number' || repeat < 1) { repeat = 1 }
+        if(name.length < 1) { throw new Error('Name is cant be empty') }
+        if(files.length < 1) { throw new Error('Files is cant be empty') }
+        for(const file of files) {
+            const exists = await this.storage.exists(file)
+            if(!exists) { throw new Error(`File ${file} isn't exists`) }
+            const fDet = await this.storage.fileInformation(file)
+            if(!fDet.mimeType.startsWith('video/')) { throw new Error(`File "${file}" is not an video`) }
+        }
+        const validUrl = validator.isURL(streamUrl, { protocols: ['rtmp', 'rtmps'] })
+        if(!validUrl) { throw new Error('Please provide the valid server key url') }
+        if(streamUrl.trim().length < 1) { throw new Error('Please provide the server key') }
+        // Here's the create
+        const now = this.currentEpoch()
+        const email = (await this.user.detail(userId, 'id')).email
+        const alias = uuidv4()
+        await this.database.task.create({
+            alias,
+            name,
+            scheduleEnabled: typeof schedule === 'number',
+            scheduleTime: schedule, // epoch with asia/jakarta timezone
+            fileShuffle: shuffle,
+            fileRepeat: repeat,
+            fileAliases: JSON.stringify(files),
+            streamKey,
+            pid: null,
+            statusColor: 'orange',
+            statusMessage: "Tugas berhasil dibuat",
+            statusTitle: "Dibuat",
+            statusKey: "stopped",
+            created: now,
+            userId,
+            userEmail: email,
+            currentLiveFile: null,
+            currentLiveIndex: 0,
+            infiniteLoop,
+            platformKey: 'CUSTOM',
+            platformUrl: streamUrl,
+        })
+        this.task.spawnTask(alias)
+    }
+
+    /**
+     * Retrieves the session hash associated with the given user ID.
+     *
+     * @param {number} userId - The ID of the user.
+     * @return {Promise<string>} The session hash associated with the user ID.
+     * @throws {Error} If there is no session found for the user's account.
+     */
+    public async getSessionByUserId(userId: number): Promise<string> {
+        const res: any = await this.database.session.findOne({
+            where: { userId },
+            attributes: ['hash']
+        })
+        if(!res) { throw new Error("There's no session found for your account") }
+        return res.hash
+    }
+
+    /**
+     * Uploads a file to the storage system.
+     *
+     * @param {number} userId - The ID of the user uploading the file.
+     * @param {Express.Multer.File} file - The file to be uploaded.
+     * @return {Promise<void>} A promise that resolves when the file has been uploaded.
+     */
+    public async uploadFile(userId: number, file: Express.Multer.File): Promise<void> {
+        const hash = await this.getSessionByUserId(userId)
+        await this.storage.uploadFile(file, hash)
     }
 }
