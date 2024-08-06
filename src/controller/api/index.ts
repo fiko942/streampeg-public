@@ -5,6 +5,7 @@ import createTask from "./createTask";
 import files from "./files";
 import list from "./list";
 import removeFile from "./removeFile";
+import removeTask from "./removeTask";
 import reset from "./reset";
 import setActive from "./setActive";
 import tasks from "./tasks";
@@ -25,5 +26,6 @@ export default {
     tasks,
     createTask,
     uploadFile,
-    changeTaskState
+    changeTaskState,
+    removeTask
 }

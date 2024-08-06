@@ -576,4 +576,20 @@ export default class Api {
             await this.task.start(id)
         }
     }
+    
+    /**
+     * Removes a task by its alias.
+     *
+     * @param {string} alias - The alias of the task to be removed.
+     * @return {Promise<void>} A promise that resolves when the task has been removed.
+     */
+    public async removeTask(alias: string): Promise<void> {
+        const det = await this.task.detail(alias)
+        if(det.statusKey !== 'stopped') {
+            await this.task.stop(alias)
+        }
+        await this.database.task.destroy({
+        where: { alias }
+        })
+    }
 }
