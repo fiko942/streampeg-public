@@ -1,4 +1,5 @@
 import balance from "./balance";
+import changeTaskState from "./changeTaskState";
 import create from "./create";
 import createTask from "./createTask";
 import files from "./files";
@@ -23,5 +24,6 @@ export default {
     removeFile,
     tasks,
     createTask,
-    uploadFile
+    uploadFile,
+    changeTaskState
 }

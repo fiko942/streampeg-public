@@ -129,6 +129,7 @@ export default class Server {
         app.get('/api/tasks', (req, res) => controller.api.tasks(req, res, this.api))
         app.post('/api/createTask', (req, res) => controller.api.createTask(req, res, this.api))
         app.post('/api/uploadFile', upload.single('file'), (req, res) => controller.api.uploadFile(req, res, this.api))
+        app.post('/api/changeTaskState', (req, res) => controller.api.changeTaskState(req, res, this.api))
 
         app.get('*', (req, res) => this.renderFrontend(req, res))
     }

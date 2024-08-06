@@ -551,4 +551,29 @@ export default class Api {
         const hash = await this.getSessionByUserId(userId)
         await this.storage.uploadFile(file, hash)
     }
+
+    /**
+     * Changes the state of a task.
+     *
+     * @param {string} id - The ID of the task.
+     * @param {"stop" | "start"} state - The new state of the task. Must be either "stop" or "start".
+     * @return {Promise<void>} A promise that resolves when the task state has been changed.
+     * @throws {Error} If the state is not recognized.
+     * @throws {Error} If the task is already stopped and the state is set to "stop".
+     * @throws {Error} If the task is already running, pending, or restarting and the state is set to "start".
+     */
+    public async changeTaskState(id: string, state: "stop" | "start"): Promise<void> {
+        const states: string[] = ['stop', 'start']
+        if(!states.includes(state)) { throw new Error('State is not recognized') }
+        const det = await this.task.detail(id)
+        if(state === 'stop') {
+            if(det.statusKey === 'stopped') { throw new Error('Status of this task is currently stopped') }
+            await this.task.stop(id)
+        } else {
+            if(det.statusKey === 'running' || det.statusKey === 'pending' || det.statusKey === 'restarting') {
+                throw new Error('Status of this task is cant be started')
+            }
+            await this.task.start(id)
+        }
+    }
 }
