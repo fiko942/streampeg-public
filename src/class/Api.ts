@@ -592,4 +592,16 @@ export default class Api {
         where: { alias }
         })
     }
+
+    /**
+     * Retrieves storage statistics for a user.
+     *
+     * @param {number} userId - The ID of the user.
+     * @return {Promise<StorageStats>} A promise that resolves to the storage statistics for the user.
+     */
+    public async storageStats(userId: number): Promise<StorageStats> {
+        const hash = await this.getSessionByUserId(userId)
+        const stats = await this.storage.stats(hash)
+        return stats
+    }
 }

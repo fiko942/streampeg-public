@@ -131,6 +131,7 @@ export default class Server {
         app.post('/api/uploadFile', upload.single('file'), (req, res) => controller.api.uploadFile(req, res, this.api))
         app.post('/api/changeTaskState', (req, res) => controller.api.changeTaskState(req, res, this.api))
         app.post('/api/removeTask', (req, res) => controller.api.removeTask(req, res, this.api))
+        app.get('/api/storageStats', (req, res) => controller.api.storageStats(req, res, this.api))
 
         app.get('*', (req, res) => this.renderFrontend(req, res))
     }

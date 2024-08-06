@@ -8,6 +8,7 @@ import removeFile from "./removeFile";
 import removeTask from "./removeTask";
 import reset from "./reset";
 import setActive from "./setActive";
+import storageStats from "./storageStats";
 import tasks from "./tasks";
 import taskStats from "./taskStats";
 import test from "./test";
@@ -27,5 +28,6 @@ export default {
     createTask,
     uploadFile,
     changeTaskState,
-    removeTask
+    removeTask,
+    storageStats
 }
