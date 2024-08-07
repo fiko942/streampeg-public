@@ -36,7 +36,13 @@ export default class Api {
             '/api/balance',
             '/api/files',
             '/api/removefile',
-            '/api/tasks'
+            '/api/tasks',
+            '/api/uploadfile',
+            '/api/changetaskstate',
+            '/api/createtask',
+            '/api/removetask',
+            '/api/storagestats',
+            '/api/taskstats',
         ]
     }
 

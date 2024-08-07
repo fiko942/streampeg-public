@@ -37,10 +37,13 @@ export default class Task {
         this.pricePerMinute = 3.4722
         this.session = session
         this.connections = []
-        this.restartAllLiveTasks()
-        this.decreaseBalanceRuntime()
-        this.pingCheckEveryMinute()
-        this.autoPutStat({every: 1.8e+6})
+        
+        if(!process.env.IS_DEVELOPMENT) {
+            this.restartAllLiveTasks()
+            this.pingCheckEveryMinute()
+            this.decreaseBalanceRuntime()
+            this.autoPutStat({every: 1.8e+6})
+        }
     }
 
     private async autoPutStat({every}: { every: number }): Promise<void> {
