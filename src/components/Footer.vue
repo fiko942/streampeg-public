@@ -52,7 +52,8 @@ const contacts = ref([
                 <div class="link-container">
                     <div class="title font-bold text-gray-500">Integrasi</div>
                     <div class="links flex flex-col mt-2 font-semibold text-gray-800">
-                        <router-link to="/coming-soon" class="hover:text-gray-500">API</router-link>
+                        <router-link to="/app/api" class="hover:text-gray-500">API</router-link>
+                        <a href="https://api-docs.streampeg.com" target="_blank" class="hover:text-gray-500">Dokumentasi API</a>
                     </div>
                 </div>
             </div>

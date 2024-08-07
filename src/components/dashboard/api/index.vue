@@ -49,8 +49,11 @@
       />
       <div v-if="!loading && apis.length > 0" class="mt-10 w-[900px] mx-auto">
         <div class="text-gray-600 font-bold text-2xl">Daftar Secret API Key</div>
-        <div class="flex items-center w-fit ml-auto mr-0">
-          <Button class="" type="primary" @click="create">Buat Baru</Button>
+        <div class="flex items-center w-full">
+          <a href="https://api-docs.streampeg.com" target="_blank">
+            <Button type="link">Lihat Dokumentasi</Button>
+          </a>
+          <Button class="ml-auto mr-0 w-fit" type="primary" @click="create">Buat Baru</Button>
         </div>
         <div class="items flex flex-col gap-4 mt-10">
           <ApiList v-for="(api, i) in apis" :key="i" :api="api" @refresh="refreshList" />
