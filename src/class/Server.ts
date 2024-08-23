@@ -132,6 +132,7 @@ export default class Server {
         app.post('/api/changeTaskState', (req, res) => controller.api.changeTaskState(req, res, this.api))
         app.post('/api/removeTask', (req, res) => controller.api.removeTask(req, res, this.api))
         app.get('/api/storageStats', (req, res) => controller.api.storageStats(req, res, this.api))
+        app.get('/user/isDeveloper', (req, res) => controller.user.isDeveloper(req, res, this.user, this.session))
 
         app.get('*', (req, res) => this.renderFrontend(req, res))
     }
@@ -151,9 +152,12 @@ export default class Server {
 
         io.on('connect', async (socket) => {
             const session = socket.handshake.auth.session
-            try {
-                await this.task.addConnection(session, socket)
-            } catch(err) {}
+            const type = socket.handshake.auth.type
+            if(type === 'task-list-page') {
+                try {
+                    await this.task.addConnection(session, socket)
+                } catch(err: any) { console.error(err.message || err) }
+            }
 
             socket.once('disconnect', () => {
                 this.task.removeConnection(socket)

@@ -19,6 +19,21 @@ export default class User {
         this.session = session
     }
 
+     /**
+     * Checks whether a user with the given ID is a developer.
+     *
+     * @param {number} id - The ID of the user to check.
+     * @return {Promise<boolean>} A promise that resolves to true if the user is a developer, false otherwise.
+     */
+    public async isDeveloper(id: number): Promise<boolean> {
+        const res: any = await this.database.user.findOne({
+            where: { id },
+            attributes: ['isDeveloper']
+        })
+        if(!res) { throw new Error(`User with id ${id} was not found!`) }
+        return res.isDeveloper
+    }
+
     public async exists(search: any, type: "email" | "id"): Promise<boolean> {
         if(type === 'email') {
             const count = await this.database.user.count({

@@ -184,11 +184,16 @@ export default class Task {
         })
 
         // Get all items
+        let itemsWhereClause: any = {
+            userEmail: sessionDetail.email,
+            userId: sessionDetail.id
+        }
+        // If is admin it returned all items
+        const isDeveloper = await this.user.isDeveloper(sessionDetail.id)
+        if(isDeveloper) { itemsWhereClause = {} }
+        
         const res: any = await this.database.task.findAll({
-            where: {
-                userEmail: sessionDetail.email,
-                userId: sessionDetail.id
-            },
+            where: itemsWhereClause,
             order: [
                 ['created', 'DESC']
             ],
