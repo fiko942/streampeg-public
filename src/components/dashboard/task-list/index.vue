@@ -30,16 +30,19 @@
     const createTaskOpen = ref(false)
     const handleTaskClose = () => createTaskOpen.value = false
     const startLoading = ref(false)
+    const isDeveloper = ref(false)
 
     const socket = io(config.api.base, {
       reconnectionDelay: 5000,
       auth: {
-        session: cookies.get('session')
+        session: cookies.get('session'),
+        type: "task-list-page"
       },
       rejectUnauthorized: false,
     })
 
     onMounted(() => {
+      checkIsDeveloper()
       socket.connect({
         rejectUnauthorized: false
       })
@@ -57,6 +60,15 @@
         }
       })
     })
+
+    const checkIsDeveloper = () => {
+      request('/user/isDeveloper')
+        .then((data) => {
+          const { state } = data
+          isDeveloper.value = state
+        })
+        .catch(() => {})
+    }
 
     onUnmounted(() => {
       try {
@@ -182,6 +194,14 @@
                     <Tooltip :title="task.status.message" :arrow="false">
                       <div class="font-semibold cursor-default hover:underline" :style="`color: ${task.status.color}`">{{ task.status.title }}</div>
                     </Tooltip>
+                  </div>
+                </div>
+              </li>
+              <li v-if="isDeveloper">
+                <div class="flex items-center gap-1 text-sm">
+                  <div class="name text-gray-500">Creator: </div>
+                  <div class="value text-gray-800 flex text-xs items-center gap-1">
+                    {{ task.user.email }} ({{ task.user.id }})
                   </div>
                 </div>
               </li>

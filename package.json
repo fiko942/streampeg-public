@@ -49,5 +49,10 @@
     "tailwindcss": "^3.4.4",
     "vite": "^5.2.8",
     "vite-plugin-vue-devtools": "^7.0.25"
+  },
+  "eslintConfig": {
+    "rules": {
+      "vue/valid-template-root": 0
+    }
   }
 }
