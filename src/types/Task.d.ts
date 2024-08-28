@@ -19,6 +19,7 @@ declare global {
       shuffle: boolean;
       repeat: number;
       aliases: string[];
+      names: string[];
     };
     streamKey: string;
     pid: number | null;

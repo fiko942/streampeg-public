@@ -225,7 +225,8 @@ export default class Task {
             file: {
                 shuffle: res.fileShuffle,
                 repeat: res.fileRepeat,
-                aliases: JSON.parse(res.fileAliases)
+                aliases: JSON.parse(res.fileAliases),
+                names: await this.storage.getFileNames(JSON.parse(res.fileAliases))
             },
             streamKey: res.streamKey,
             pid: res.pid,
@@ -249,7 +250,7 @@ export default class Task {
         return taskItem
     }
 
-    public async create({ name, session, schedule, shuffleFile, aliases, streamKey, infiniteLoop, platformKey, platformUrl }: {
+    public async create({ name, session, schedule, shuffleFile, aliases, streamKey, infiniteLoop, platformKey, platformUrl, autoStopAt }: {
         name: string,
         session: string,
         schedule: number | null,
@@ -258,13 +259,16 @@ export default class Task {
         streamKey: string,
         infiniteLoop: boolean,
         platformUrl: string,
-        platformKey: TaskPlatformKeys
+        platformKey: TaskPlatformKeys,
+        autoStopAt: null | number
     }): Promise<void> {
         platformUrl = platformUrl.trim().split('?')[0]
         if(!validator.isURL(platformUrl, { protocols: ['rtmp', 'rtmps'] })) { throw new Error('Invalid platform url') }
         if(!platformUrl.endsWith('/')) {
             platformUrl+= '/'
         }
+        // Validate autostop
+        if(typeof autoStopAt !== 'number') { autoStopAt = null }
 
         const taskAlias = uuidv4()
         const now = moment().tz('Asia/Jakarta')
@@ -290,7 +294,8 @@ export default class Task {
             currentLiveIndex: 0,
             infiniteLoop,
             platformKey,
-            platformUrl
+            platformUrl,
+            autoStopAt
         })
         const detail = await this.detail(taskAlias)
         const connections = this.connections.filter(x => x.user.id === detail.user.id && x.user.email === detail.user.email)

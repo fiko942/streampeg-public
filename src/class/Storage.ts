@@ -289,6 +289,28 @@ export default class Storage {
         return count > 0
     }
 
+    /**
+     * Retrieves the original names of files with the provided aliases from the database.
+     *
+     * @param {string[]} aliases - An array of file aliases to query.
+     * @return {Promise<string[]>} A promise that resolves to an array of original file names.
+     */
+    public async getFileNames(aliases: string[]): Promise<string[]> {
+        let names: string[] = []
+        const res: any = await this.database.files.findAll({
+            where: {
+                alias: {
+                    [Op.in]: aliases
+                }
+            },
+            attributes: ['originalName']
+        })
+        for(const item of res) {
+            names.push(item.originalName)
+        }
+        return names
+    }
+
     public async emptyTrash(session: string): Promise<void> {
         const detail = await this.session.detail(session)
         const res: any = await this.database.files.findAll({
