@@ -149,8 +149,8 @@
               </li>
               <li>
                 <div class="flex items-center gap-1 text-sm">
-                  <div class="name text-gray-500">Dibuat Pada: </div>
-                  <div class="value text-gray-800">{{ moment(task.created * 1000).tz('Asia/Jakarta').format('MMMM, D YYYY HH:mm') }}</div>
+                  <div class="name text-gray-500 whitespace-nowrap">Dibuat Pada: </div>
+                  <div class="value text-gray-800 whitespace-nowrap">{{ moment(task.created * 1000).tz('Asia/Jakarta').format('MMMM, D YYYY HH:mm') }}</div>
                 </div>
               </li>
               <li>
@@ -202,6 +202,24 @@
                   <div class="name text-gray-500">Creator: </div>
                   <div class="value text-gray-800 flex text-xs items-center gap-1">
                     {{ task.user.email }} ({{ task.user.id }})
+                  </div>
+                </div>
+              </li>
+              <li>
+                <div class="flex items-start gap-1 text-sm">
+                  <div class="name text-gray-500">Files: </div>
+                  <div class="value text-gray-800 flex text-xs items-center gap-1 ml-1">
+                      <ul style="list-style:none;" class="mt-[2px]">
+                        <li v-for="fileName, i in task.file.names" class="max-w-[170px] whitespace-nowrap overflow-hidden text-ellipsis">{{ i + 1 }}. {{ fileName }}</li>
+                      </ul>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <div class="flex items-center gap-1 text-sm">
+                  <div class="name text-gray-500">Auto Stop: </div>
+                  <div class="value text-gray-800 flex items-center gap-1">
+                    {{ task.autoStopAt === null ? '-' : moment(task.autoStopAt * 1000).format('MMMM, D YYYY HH:mm') }}
                   </div>
                 </div>
               </li>

@@ -1,12 +1,14 @@
 <script setup>
     import { Modal, Input, Checkbox, DatePicker, InputNumber, message, Alert } from 'ant-design-vue'
-    import { ref, watch, defineEmits } from 'vue'
+    import { ref, watch, defineEmits, defineProps } from 'vue'
     import validator from 'validator'
     import FileChooser from './FileChooser.vue'
     import request from '@/utils/request.js'
     import youtube from '@/assets/icon/youtube.png'
     import facebook from '@/assets/icon/facebook.png'
     import custom from '@/assets/icon/custom.png'
+    import dayjs from 'dayjs'
+    import formatSecondsToIndonesian from '@/utils/formatSecondsToIndonesian.js'
     
     const name = ref('')
     const scheduling = ref(false)
@@ -17,6 +19,7 @@
     const streamKey = ref('')
     const loading = ref(false)
     const emits = defineEmits(['closed'])
+    const props = defineProps(['open'])
     const infiniteLoop = ref(false)
     const platforms = ref([
       { name: "YouTube", url: "rtmp://a.rtmp.youtube.com/live2/", icon: youtube, key: "YOUTUBE" },
@@ -24,8 +27,42 @@
       { name: "Custom", url: "", icon: custom, key: "CUSTOM" }
     ])
 
+
     const platformKey = ref('YOUTUBE')
     const platformUrl = ref(platforms.value[0].url)
+    const autoStopAt = ref(null)
+    const estDurationText = ref(null)
+    const estDurationTextInterval = ref(null)
+    const catchCreateCauseDiffStop = ref(false)
+
+    const intervalEstDurationText = () => {
+      if(autoStopAt.value) {
+        const startTime = (scheduling.value === false ? dayjs().unix() : schedule.value === null ? null : schedule.value.unix())
+        const endTime = autoStopAt.value.unix()
+        if(startTime === null) { 
+          estDurationText.value = null
+          return
+        }
+
+        const diff = endTime - startTime
+        catchCreateCauseDiffStop.value = diff < 1
+        estDurationText.value = 'Est. Durasi: ' + formatSecondsToIndonesian(diff)
+      } else {
+        estDurationText.value = null
+        catchCreateCauseDiffStop.value = false
+      }
+    }
+
+    watch(props, () => {
+      if(props.open) {
+        intervalEstDurationText()
+        estDurationTextInterval.value = setInterval(intervalEstDurationText, 1000)
+      } else {
+        if(estDurationTextInterval.value) {
+          clearInterval(estDurationTextInterval.value)
+        }
+      }
+    })
 
     watch(platformKey, () => {
       const i = platforms.value.findIndex(x => x.key === platformKey.value)
@@ -84,7 +121,8 @@
         streamKey: streamKey.value,
         infiniteLoop: infiniteLoop.value,
         platformKey: platformKey.value,
-        platformUrl: platformUrl.value
+        platformUrl: platformUrl.value,
+        autoStopAt: autoStopAt.value === null ? null : autoStopAt.value.unix()
       }).then(() => {
         emits('closed')
       }).catch(err => {
@@ -92,6 +130,14 @@
       }).finally(() => {
         loading.value = false
       })
+    }
+
+    const handleAutoStopToggle = () => {
+      if(autoStopAt.value === null) {
+        autoStopAt.value = dayjs().add(11, 'hours').add(30, 'minutes')
+      } else {
+        autoStopAt.value = null
+      }
     }
 </script>
 
@@ -103,7 +149,7 @@
       cancelText="Batal"
       okText="Buat"
       :onCancel="() => emits('closed')"
-       :okButtonProps="{ disabled: Object.values(errors).findIndex(x => typeof x === 'string') >= 0 || loading }"
+       :okButtonProps="{ disabled: Object.values(errors).findIndex(x => typeof x === 'string') >= 0 || loading || catchCreateCauseDiffStop }"
        @ok="createTask()"
     >
       <FileChooser :open="chooseFileOpen" :files="files"
@@ -147,6 +193,23 @@
                     <button class="bg-gray-300 rounded-lg px-3 py-1 hover:bg-gray-400" @click="chooseFileOpen = true">Pilih File ({{ files.length }})</button>
                 </div>
                 <p v-if="errors.file" class="text-xs text-red-700">{{ errors.file }}</p>
+            </div>
+            <div class="flex flex-col">
+              <div class="w-fit flex text-sm font-bold mb-1 text-gray-600">Auto Stop</div>
+              <div class="flex items-start gap-4">
+                <Checkbox :checked="autoStopAt !== null" @change="handleAutoStopToggle()" class="w-fit flex mt-1">Aktif</Checkbox>
+                <div>
+                  <DatePicker
+                      :showTime="true"
+                      placeholder="Pilih Waktu"
+                      :value="autoStopAt"
+                      @change="e => autoStopAt = e"
+                      :disabled="autoStopAt === null"
+                      class="w-full"
+                  />
+                  <div v-if="estDurationText !== null" :class="`text-${catchCreateCauseDiffStop ? 'red' : 'gray'}-500 text-xs mt-0.5`">{{ estDurationText }}</div>
+                </div>
+              </div>
             </div>
             <div class="flex flex-col">
                 <div class="w-fit flex text-sm font-bold mb-1 text-gray-600">Lanjutan</div>
