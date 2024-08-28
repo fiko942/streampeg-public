@@ -3,13 +3,14 @@ import Api from "../../class/Api";
 
 export default async function createTask(req: Request, res: Response, api: Api) {
     try {
-        const { name, schedule, shuffle, infiniteLoop, files, streamKey, streamUrl, repeat } = req.body
+        const { name, schedule, shuffle, infiniteLoop, files, streamKey, streamUrl, repeat, autoStopAt } = req.body
         const userId = await api.getUserIdByReq(req)
         await api.createTask({
             name, schedule,
             shuffle, infiniteLoop,
             files, streamKey,
-            streamUrl, userId, repeat
+            streamUrl, userId, repeat,
+            autoStopAt
         })
         res.json({
             error: false,

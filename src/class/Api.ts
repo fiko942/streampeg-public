@@ -454,25 +454,27 @@ export default class Api {
         return items
     }
 
+
+
+
     /**
-     * Creates a new task with the given parameters.
+     * Create a task with given parameters.
      *
-     * @param {Object} params - The parameters for creating the task.
+     * @param {Object} params - The parameters for create a task.
      * @param {string} params.name - The name of the task.
-     * @param {number | null} params.schedule - The schedule time of the task (in epoch with Asia/Jakarta timezone).
-     * @param {boolean} params.shuffle - Whether to shuffle the files.
-     * @param {boolean} params.infiniteLoop - Whether to loop the files infinitely.
-     * @param {string[]} params.files - The list of file aliases.
+     * @param {number | null} params.schedule - The epoch (milliseconds) of scheduled time in asia/jakarta timezone.
+     * @param {boolean} params.shuffle - If true, the files will be shuffled.
+     * @param {boolean} params.infiniteLoop - If true, the task will be infinite loop.
+     * @param {string[]} params.files - The array of file aliases.
      * @param {string} params.streamKey - The stream key.
-     * @param {string} params.streamUrl - The stream URL.
-     * @param {number} params.userId - The ID of the user.
-     * @param {number} params.repeat - The number of times to repeat the files.
+     * @param {string} params.streamUrl - The url of the stream key.
+     * @param {number} params.userId - The user id.
+     * @param {number} params.repeat - The repeat value.
+     * @param {number | null} params.autoStopAt - The epoch (milliseconds) of auto stop time in asia/jakarta timezone.
      * @return {Promise<void>} A promise that resolves when the task is created.
-     * @throws {Error} If the name is empty, files is empty, or a file doesn't exist.
-     * @throws {Error} If the stream URL is not a valid RTMP or RTMPS URL.
-     * @throws {Error} If the stream URL is empty.
+     * @throws {Error} If the parameters is invalid.
      */
-    public async createTask({name, schedule, shuffle, infiniteLoop, files, streamKey, streamUrl, userId, repeat}: {
+    public async createTask({name, schedule, shuffle, infiniteLoop, files, streamKey, streamUrl, userId, repeat, autoStopAt}: {
         name: string,
         schedule: number | null,
         shuffle: boolean,
@@ -481,7 +483,8 @@ export default class Api {
         streamKey: string,
         streamUrl: string,
         userId: number,
-        repeat: number
+        repeat: number,
+        autoStopAt: null | number
     }): Promise<void> {
         // Here's the validation
         name = name.trim()
@@ -526,6 +529,7 @@ export default class Api {
             infiniteLoop,
             platformKey: 'CUSTOM',
             platformUrl: streamUrl,
+            autoStopAt
         })
         this.task.spawnTask(alias)
     }
