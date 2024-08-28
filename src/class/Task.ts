@@ -44,7 +44,7 @@ export default class Task {
             this.decreaseBalanceRuntime()
             this.autoPutStat({every: 1.8e+6})
         }
-        this.autoStopRuntime({delay: 1000})
+        this.autoStopRuntime({delay: 7000})
     }
 
     
