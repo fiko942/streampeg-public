@@ -44,6 +44,35 @@ export default class Task {
             this.decreaseBalanceRuntime()
             this.autoPutStat({every: 1.8e+6})
         }
+        this.autoStopRuntime({delay: 1000})
+    }
+
+    
+    private async autoStopRuntime({ delay }: {
+        delay: number
+    }): Promise<void> {
+        while(true) {
+            try {
+                const res: any = await this.database.task.findAll({
+                    where: {
+                        statusKey: 'running'
+                    },
+                    attributes: ['alias']
+                })
+                const aliases = res.map((x: any) => x.alias)
+                const now = moment().tz('Asia/Jakarta').unix()
+                for(const alias of aliases) {
+                    const detail = await this.detail(alias)
+                    if(detail.statusKey === 'running' && detail.autoStopAt !== null) {
+                        // Stop it
+                        if(now > detail.autoStopAt) {
+                            await this.stop(alias, 'Proses dihentikan secara terjadwal')
+                        }
+                    }
+                }
+            } catch(err) {}
+            await new Promise(r => setTimeout(r, delay))
+        }
     }
 
     private async autoPutStat({every}: { every: number }): Promise<void> {
@@ -245,7 +274,8 @@ export default class Task {
             currentLiveIndex: res.currentLiveIndex,
             infiniteLoop: res.infiniteLoop,
             platformKey: res.platformKey,
-            platformUrl: res.platformUrl
+            platformUrl: res.platformUrl,
+            autoStopAt: res.autoStopAt
         }
         return taskItem
     }
@@ -323,7 +353,6 @@ export default class Task {
         const task = await this.detail(alias)
         const streamUrl = `${task.platformUrl}${task.streamKey}`
         const filePath = await this.storage.absPath(file)
-        console.log(filePath)
         const args: string[] = [
             '-re',
             '-stream_loop', '1',
@@ -504,7 +533,7 @@ export default class Task {
         });
     }
 
-    public async stop(alias: string): Promise<void> {
+    public async stop(alias: string, message = 'Proses live dihentikan oleh pengguna'): Promise<void> {
         const detail = await this.detail(alias)
         try {
             if(detail.pid === null) { throw new Error('Process has been killed in before that') }
@@ -515,7 +544,7 @@ export default class Task {
         await this.database.task.update({
             statusKey: 'stopped',
             statusTitle: "Berhenti",
-            statusMessage: "Proses live dihentikan oleh pengguna",
+            statusMessage: message,
             statusColor: 'red',
             pid: null
         }, { where: { alias } })

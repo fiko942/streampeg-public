@@ -37,6 +37,7 @@ declare global {
     currentLiveFile: string | null;
     currentLiveIndex: number;
     infiniteLoop: boolean;
+    autoStopAt: number | null
   }
 
   interface TaskConnection {
