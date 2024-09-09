@@ -29,13 +29,13 @@ export default class Database {
                 return
             },
             pool: {
-                max: 10,
+                max: 50,
                 min: 0,
                 acquire: 30000,
                 idle: 10000
             },
             retry: {
-                max: 1
+                max: 40
             }
         })
 
