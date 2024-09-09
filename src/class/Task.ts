@@ -187,9 +187,6 @@ export default class Task {
                 ['created', 'ASC']
             ],
             where: {
-                pid: {
-                    [Op.not]: null
-                },
                 statusKey: {
                     [Op.in]: ['running', 'pending']
                 }
@@ -197,6 +194,7 @@ export default class Task {
             attributes: ['alias']
         })
         for(const task of tasks) {
+            console.log(`Spawning: `, task.alias)
             this.spawnTask(task.alias)
         }
     }
