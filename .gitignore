@@ -3,3 +3,6 @@ build
 node_modules
 *.zip
 streampeg-files
+package-lock.json
+yarn.lock
+package-lock.json

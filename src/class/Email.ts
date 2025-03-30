@@ -12,10 +12,10 @@ export default class Email {
                 user: process.env.MAIL_USER,
                 pass: process.env.MAIL_PASS
             },
-            secure: false,
-            tls: {
-                ciphers: 'SSLv3'
-            }
+            secure: true,
+            // tls: {
+            //     ciphers: 'SSLv3'
+            // }
         })
     }
 
